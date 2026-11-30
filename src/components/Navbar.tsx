@@ -106,7 +106,7 @@ export function Navbar({
                 className={`relative py-1 text-[15px] font-medium transition-colors ${
                   isActive
                     ? "text-zinc-900 dark:text-zinc-50"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+                    : "link-sweep text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
                 }`}
               >
                 {item.label}

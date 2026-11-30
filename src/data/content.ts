@@ -64,6 +64,11 @@ export interface SiteContent {
       footerNote: string;
     };
   };
+  manifesto: {
+    label: string;
+    tokens: string[];
+    caption: string;
+  };
   credentials: {
     index: string;
     label: string;
@@ -204,6 +209,18 @@ export const CONTENT: Record<Locale, SiteContent> = {
         ],
         footerNote: "課後依目標與頻率提供透明客製方案報價，無強迫推銷。",
       },
+    },
+    manifesto: {
+      label: "教學理念",
+      tokens: [
+        "真正的英文流利度，",
+        "不是靠死背課本累積的。",
+        "而是透過清晰的回饋、",
+        "真實的互動對話，",
+        "以及專屬於你的穩定節奏，",
+        "一步步自然建立起來。",
+      ],
+      caption: "一對一客製指導 · 讓每一次練習都確實累積",
     },
     credentials: {
       index: "01",
@@ -471,6 +488,34 @@ export const CONTENT: Record<Locale, SiteContent> = {
         ],
         footerNote: "Transparent package quotes shared after your free trial—zero pressure.",
       },
+    },
+    manifesto: {
+      label: "Philosophy",
+      tokens: [
+        "Real",
+        "fluency",
+        "isn't",
+        "built",
+        "from",
+        "memorizing",
+        "textbooks.",
+        "It",
+        "grows",
+        "from",
+        "clear",
+        "feedback,",
+        "natural",
+        "conversation,",
+        "and",
+        "a",
+        "calm",
+        "weekly",
+        "rhythm",
+        "tailored",
+        "to",
+        "you.",
+      ],
+      caption: "1-on-1 tailored coaching · Every session compounds",
     },
     credentials: {
       index: "01",

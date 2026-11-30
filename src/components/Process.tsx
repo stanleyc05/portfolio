@@ -1,14 +1,87 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import type { SiteContent } from "@/data/content";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import type { ProcessStep, SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface ProcessProps {
   content: SiteContent["process"];
+}
+
+const NODE_THRESHOLDS = [0.08, 0.5, 0.92] as const;
+
+function ProcessStepCard({
+  step,
+  idx,
+  railProgress,
+  reducedMotion,
+}: {
+  step: ProcessStep;
+  idx: number;
+  railProgress: MotionValue<number>;
+  reducedMotion: boolean | null;
+}) {
+  const threshold = NODE_THRESHOLDS[idx] ?? 0.5;
+  const nodeScale = useTransform(
+    railProgress,
+    [Math.max(0, threshold - 0.14), threshold],
+    [0.88, 1]
+  );
+  const nodeOpacity = useTransform(
+    railProgress,
+    [Math.max(0, threshold - 0.14), threshold],
+    [0.5, 1]
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{ duration: 0.55, delay: idx * 0.1, ease: EASE_EDITORIAL }}
+      className="relative"
+    >
+      {/* Node + Number */}
+      <div className="flex items-center gap-3">
+        <motion.span
+          style={reducedMotion ? undefined : { scale: nodeScale, opacity: nodeOpacity }}
+          className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-50 ring-1 ring-zinc-300 dark:bg-zinc-950 dark:ring-zinc-700"
+        >
+          {step.highlight ? (
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#06C755] opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#06C755]" />
+            </span>
+          ) : (
+            <span className="h-2 w-2 rounded-full bg-zinc-700 dark:bg-zinc-300" />
+          )}
+        </motion.span>
+        <span className="relative z-10 bg-zinc-50 pr-3 font-display text-sm font-semibold text-zinc-400 tabular-nums dark:bg-zinc-950 dark:text-zinc-500">
+          {step.number}
+        </span>
+      </div>
+
+      <SpotlightCard className="mt-6 h-[calc(100%-3.5rem)] rounded-3xl bg-zinc-100 p-7 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:p-9">
+        <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-50 sm:text-2xl">
+          {step.title}
+        </h3>
+        <p className="mt-3.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+          {step.description}
+        </p>
+      </SpotlightCard>
+    </motion.div>
+  );
 }
 
 export function Process({ content }: ProcessProps) {
@@ -27,8 +100,8 @@ export function Process({ content }: ProcessProps) {
   });
 
   return (
-    <ScrollAct id="process" variant="default" className="py-20 md:py-32">
-      <div className="page-container lg:flex lg:min-h-[72svh] lg:flex-col lg:justify-center">
+    <ScrollAct id="process" className="bg-zinc-50 py-20 dark:bg-zinc-950 md:py-32">
+      <div className="page-container">
         <SectionHeader
           index={content.index}
           label={content.label}
@@ -51,7 +124,7 @@ export function Process({ content }: ProcessProps) {
           </p>
         </motion.div>
 
-        {/* Horizontal 01 -> 02 -> 03 Milestone Rail (glebich.com cue) */}
+        {/* Horizontal 01 -> 02 -> 03 Milestone Rail */}
         <div ref={railRef} className="relative mt-12 md:mt-16">
           {/* Desktop 1px horizontal connector rail with scroll-drawn progress */}
           <div
@@ -66,40 +139,13 @@ export function Process({ content }: ProcessProps) {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
             {content.steps.map((step, idx) => (
-              <motion.div
+              <ProcessStepCard
                 key={step.number}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={REVEAL_VIEWPORT}
-                transition={{ duration: 0.55, delay: idx * 0.1, ease: EASE_EDITORIAL }}
-                className="relative"
-              >
-                {/* Node + Number */}
-                <div className="flex items-center gap-3">
-                  <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-50 ring-1 ring-zinc-200 dark:bg-zinc-950 dark:ring-zinc-800">
-                    {step.highlight ? (
-                      <span className="relative flex h-2.5 w-2.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#06C755] opacity-75" />
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#06C755]" />
-                      </span>
-                    ) : (
-                      <span className="h-2 w-2 rounded-full bg-zinc-400 dark:bg-zinc-600" />
-                    )}
-                  </span>
-                  <span className="relative z-10 bg-zinc-50 pr-3 font-display text-sm font-semibold text-zinc-400 tabular-nums dark:bg-zinc-950 dark:text-zinc-500">
-                    {step.number}
-                  </span>
-                </div>
-
-                <div className="mt-6 rounded-3xl bg-zinc-100 p-7 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:p-9">
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-50 sm:text-2xl">
-                    {step.title}
-                  </h3>
-                  <p className="mt-3.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
-                    {step.description}
-                  </p>
-                </div>
-              </motion.div>
+                step={step}
+                idx={idx}
+                railProgress={railProgress}
+                reducedMotion={reducedMotion}
+              />
             ))}
           </div>
         </div>

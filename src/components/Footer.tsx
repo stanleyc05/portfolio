@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { SITE_CONFIG, type SiteContent } from "@/data/content";
 import { useTaipeiTime } from "@/hooks/useTaipeiTime";
 
@@ -11,9 +13,22 @@ interface FooterProps {
 export function Footer({ content, navLinks }: FooterProps) {
   const taipeiTime = useTaipeiTime();
   const year = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+
+  const watermarkY = useTransform(scrollYProgress, [0, 1], [44, 0]);
+  const watermarkOpacity = useTransform(scrollYProgress, [0, 0.85], [0.35, 1]);
 
   return (
-    <footer className="mt-16 overflow-hidden border-t border-zinc-200 dark:border-zinc-800">
+    <footer
+      ref={footerRef}
+      className="relative overflow-hidden border-t border-zinc-200/80 bg-gradient-to-b from-zinc-100 to-zinc-50 dark:border-zinc-800/80 dark:from-zinc-900 dark:to-zinc-950"
+    >
       <div className="page-container pt-14">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -28,20 +43,38 @@ export function Footer({ content, navLinks }: FooterProps) {
             </p>
           </div>
 
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-zinc-500 dark:text-zinc-400">
-            <a href="#credentials" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-zinc-500 dark:text-zinc-400"
+          >
+            <a
+              href="#credentials"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
               {navLinks.credentials}
             </a>
-            <a href="#courses" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            <a
+              href="#courses"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
               {navLinks.courses}
             </a>
-            <a href="#process" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            <a
+              href="#process"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
               {navLinks.process}
             </a>
-            <a href="#faq" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            <a
+              href="#faq"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
               {navLinks.faq}
             </a>
-            <a href="#contact" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            <a
+              href="#contact"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
               {navLinks.contact}
             </a>
           </nav>
@@ -57,14 +90,17 @@ export function Footer({ content, navLinks }: FooterProps) {
         </div>
       </div>
 
-      {/* Oversized Low-Contrast Cropped Wordmark (causal.so cue) */}
+      {/* Oversized Low-Contrast Cropped Wordmark with scroll-linked rise */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none overflow-hidden px-4 text-center"
       >
-        <p className="translate-y-[22%] font-display text-[clamp(4.5rem,14.5vw,16rem)] font-semibold leading-[0.82] tracking-[-0.045em] text-zinc-200/75 dark:text-zinc-900">
+        <motion.p
+          style={reducedMotion ? undefined : { y: watermarkY, opacity: watermarkOpacity }}
+          className="translate-y-[22%] font-display text-[clamp(4.5rem,14.5vw,16rem)] font-semibold leading-[0.82] tracking-[-0.045em] text-zinc-200/85 dark:text-zinc-800/70"
+        >
           {content.watermark}
-        </p>
+        </motion.p>
       </div>
     </footer>
   );

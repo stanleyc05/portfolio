@@ -4,16 +4,20 @@ import { useEffect, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Check, CheckCircle2, Copy, Mail, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, type CourseTrack, type CourseTrackId, type SiteContent } from "@/data/content";
+import type { Theme } from "@/hooks/useTheme";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
+import { AmbientField } from "./AmbientField";
 import { PillButton } from "./PillButton";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface ContactProps {
   content: SiteContent["contact"];
   tracks: CourseTrack[];
   selectedTrack: CourseTrackId;
   onChangeTrack: (trackId: CourseTrackId) => void;
+  theme: Theme;
 }
 
 type SubmitState = "idle" | "submitting" | "success" | "demo-success" | "error";
@@ -23,6 +27,7 @@ export function Contact({
   tracks,
   selectedTrack,
   onChangeTrack,
+  theme,
 }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
@@ -105,34 +110,48 @@ export function Contact({
   };
 
   return (
-    <ScrollAct id="contact" variant="portal" className="py-12 md:py-24">
-      <div className="page-container">
-        <div className="rounded-[2rem] bg-zinc-200/60 px-6 py-14 dark:border dark:border-zinc-800/80 dark:bg-zinc-900/90 sm:px-10 md:rounded-[2.5rem] md:px-14 md:py-20 lg:flex lg:min-h-[82svh] lg:flex-col lg:justify-center">
-          <SectionHeader index={content.index} label={content.label} />
+    <ScrollAct
+      id="contact"
+      className="relative bg-gradient-to-b from-zinc-50 via-zinc-100/90 to-zinc-100 py-20 dark:from-zinc-950 dark:via-zinc-900/85 dark:to-zinc-900 md:py-32"
+    >
+      {/* Subtle closing ambient particle canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_25%,black_75%,transparent_100%)]"
+      >
+        <AmbientField theme={theme} density={36} />
+      </div>
 
+      <div className="page-container relative z-10">
+        <SectionHeader index={content.index} label={content.label} />
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+          className="max-w-4xl"
+        >
+          <h2 className="font-display text-[clamp(2rem,3.3vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-zinc-900 dark:text-zinc-50">
+            {content.heading}
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]">
+            {content.subheading}
+          </p>
+        </motion.div>
+
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Left: LINE Official Account & Direct Contact Card */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
-            className="max-w-4xl"
+            className="lg:col-span-5"
           >
-            <h2 className="font-display text-[clamp(2rem,3.3vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-zinc-900 dark:text-zinc-50">
-              {content.heading}
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]">
-              {content.subheading}
-            </p>
-          </motion.div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            {/* Left: LINE Official Account & Direct Contact Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
-              className="flex flex-col justify-between rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950/85 sm:p-10 lg:col-span-5 lg:p-11"
+            <SpotlightCard
+              hoverLift={false}
+              className="flex h-full flex-col justify-between rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950/85 sm:p-10 lg:p-11"
             >
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#06C755]/12 px-3 py-1 text-xs font-semibold text-[#059c42] dark:bg-[#06C755]/15 dark:text-[#2ee077]">
@@ -215,15 +234,20 @@ export function Contact({
                   </span>
                 </a>
               </div>
-            </motion.div>
+            </SpotlightCard>
+          </motion.div>
 
-            {/* Right: Balanced Inquiry Form */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
-              className="rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950/85 sm:p-10 lg:col-span-7 lg:p-11"
+          {/* Right: Balanced Inquiry Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="lg:col-span-7"
+          >
+            <SpotlightCard
+              hoverLift={false}
+              className="h-full rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950/85 sm:p-10 lg:p-11"
             >
               <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-50 sm:text-[28px]">
                 {content.form.title}
@@ -397,8 +421,8 @@ export function Contact({
                   </div>
                 </form>
               )}
-            </motion.div>
-          </div>
+            </SpotlightCard>
+          </motion.div>
         </div>
       </div>
     </ScrollAct>

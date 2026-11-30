@@ -30,7 +30,7 @@ export function SectionHeader({
           href={actionHref}
           className="group inline-flex items-center gap-1 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
-          <span>{actionLabel}</span>
+          <span className="link-sweep">{actionLabel}</span>
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
       )}

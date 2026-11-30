@@ -7,6 +7,7 @@ import type { SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface FAQProps {
   content: SiteContent["faq"];
@@ -25,10 +26,9 @@ export function FAQ({ content }: FAQProps) {
   return (
     <ScrollAct
       id="faq"
-      variant="default"
       ariaLabelledBy="faq-heading"
       disableTransform
-      className="py-20 md:py-32"
+      className="bg-zinc-50 py-20 dark:bg-zinc-950 md:py-32"
     >
       <div className="page-container">
         <SectionHeader index={content.index} label={content.label} />
@@ -50,14 +50,17 @@ export function FAQ({ content }: FAQProps) {
               {content.heading}
             </h2>
 
-            <div className="mt-7 rounded-3xl bg-zinc-100 p-6 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:p-7">
+            <SpotlightCard
+              hoverLift={false}
+              className="mt-7 rounded-3xl bg-zinc-100 p-6 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:p-7"
+            >
               <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 sm:text-base">
                 {content.trialCalloutTitle}
               </p>
               <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[15px]">
                 {content.trialCalloutBody}
               </p>
-            </div>
+            </SpotlightCard>
           </div>
         </motion.div>
 

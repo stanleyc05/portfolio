@@ -12,8 +12,10 @@ import { FAQ } from "./FAQ";
 import { FloatingLineButton } from "./FloatingLineButton";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
+import { Manifesto } from "./Manifesto";
 import { Navbar } from "./Navbar";
 import { Process } from "./Process";
+import { SmoothScroll } from "./SmoothScroll";
 
 const SECTION_IDS = ["top", "credentials", "courses", "process", "faq", "contact"] as const;
 
@@ -68,6 +70,7 @@ export function PortfolioApp() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <SmoothScroll />
       <div className="min-h-screen overflow-x-clip bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-50">
         <Navbar
           content={t.nav}
@@ -79,7 +82,8 @@ export function PortfolioApp() {
         />
 
         <main>
-          <Hero content={t.hero} />
+          <Hero content={t.hero} theme={theme} />
+          <Manifesto content={t.manifesto} />
           <Credentials content={t.credentials} />
           <Courses
             content={t.courses}
@@ -92,6 +96,7 @@ export function PortfolioApp() {
             tracks={t.courses.tracks}
             selectedTrack={selectedTrack}
             onChangeTrack={setSelectedTrack}
+            theme={theme}
           />
         </main>
 

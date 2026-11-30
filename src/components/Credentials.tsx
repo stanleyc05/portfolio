@@ -3,8 +3,10 @@
 import { motion } from "framer-motion";
 import type { SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
+import { AnimatedMetric } from "./AnimatedMetric";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface CredentialsProps {
   content: SiteContent["credentials"];
@@ -12,42 +14,44 @@ interface CredentialsProps {
 
 export function Credentials({ content }: CredentialsProps) {
   return (
-    <ScrollAct id="credentials" variant="portal" className="py-12 md:py-20">
+    <ScrollAct
+      id="credentials"
+      className="bg-gradient-to-b from-zinc-100/80 via-zinc-100/80 to-zinc-50 py-20 dark:from-zinc-900/50 dark:via-zinc-900/50 dark:to-zinc-950 md:py-32"
+    >
       <div className="page-container">
-        <div className="rounded-[2rem] bg-zinc-100/85 px-6 py-14 dark:border dark:border-zinc-800/70 dark:bg-zinc-900/70 sm:px-10 md:rounded-[2.5rem] md:px-14 md:py-20 lg:flex lg:min-h-[82svh] lg:flex-col lg:justify-center">
-          <SectionHeader
-            index={content.index}
-            label={content.label}
-            actionLabel={content.actionLabel}
-            actionHref="#contact"
-          />
+        <SectionHeader
+          index={content.index}
+          label={content.label}
+          actionLabel={content.actionLabel}
+          actionHref="#contact"
+        />
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
-            className="max-w-4xl"
-          >
-            <h2 className="font-display text-[clamp(2rem,3.3vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-zinc-900 dark:text-zinc-50">
-              {content.heading}
-            </h2>
-            <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]">
-              {content.subheading}
-            </p>
-          </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+          className="max-w-4xl"
+        >
+          <h2 className="font-display text-[clamp(2rem,3.3vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-zinc-900 dark:text-zinc-50">
+            {content.heading}
+          </h2>
+          <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]">
+            {content.subheading}
+          </p>
+        </motion.div>
 
-          {/* Verified Credential Score Cards */}
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
-            {content.scores.map((item, idx) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={REVEAL_VIEWPORT}
-                transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE_EDITORIAL }}
-                className="flex flex-col justify-between rounded-3xl border border-zinc-200/70 bg-white p-7 transition-colors duration-300 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-950/80 dark:hover:border-zinc-700 sm:p-9 lg:p-10"
-              >
+        {/* Verified Credential Score Cards */}
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+          {content.scores.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE_EDITORIAL }}
+            >
+              <SpotlightCard className="flex h-full flex-col justify-between rounded-3xl border border-zinc-200/70 bg-white p-7 transition-colors duration-300 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-950/80 dark:hover:border-zinc-700 sm:p-9 lg:p-10">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                     {item.label}
@@ -57,24 +61,29 @@ export function Credentials({ content }: CredentialsProps) {
                   </span>
                 </div>
 
-                <div className="my-7 font-display text-[clamp(3.25rem,4.8vw,5rem)] font-semibold leading-none tracking-[-0.045em] text-zinc-900 tabular-nums dark:text-zinc-50">
-                  {item.score}
+                <div className="my-7 font-display text-[clamp(3.25rem,4.8vw,5rem)] font-semibold leading-none tracking-[-0.045em] text-zinc-900 dark:text-zinc-50">
+                  <AnimatedMetric value={item.score} />
                 </div>
 
                 <p className="text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
                   {item.detail}
                 </p>
-              </motion.div>
-            ))}
-          </div>
+              </SpotlightCard>
+            </motion.div>
+          ))}
+        </div>
 
-          {/* Mentor Background & Teaching Methodology Block */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE_EDITORIAL }}
-            className="mt-6 rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800/80 dark:bg-zinc-950/80 sm:p-11 lg:p-14"
+        {/* Mentor Background & Teaching Methodology Block */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.6, delay: 0.1, ease: EASE_EDITORIAL }}
+          className="mt-6"
+        >
+          <SpotlightCard
+            hoverLift={false}
+            className="rounded-3xl border border-zinc-200/70 bg-white p-8 dark:border-zinc-800/80 dark:bg-zinc-950/80 sm:p-11 lg:p-14"
           >
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
@@ -106,8 +115,8 @@ export function Credentials({ content }: CredentialsProps) {
                 </dl>
               </div>
             </div>
-          </motion.div>
-        </div>
+          </SpotlightCard>
+        </motion.div>
       </div>
     </ScrollAct>
   );

@@ -5,14 +5,19 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowDown, Video } from "lucide-react";
 import { SITE_CONFIG, type SiteContent } from "@/data/content";
 import { useTaipeiTime } from "@/hooks/useTaipeiTime";
+import type { Theme } from "@/hooks/useTheme";
 import { EASE_EDITORIAL } from "@/lib/motion";
+import { AmbientField } from "./AmbientField";
 import { PillButton } from "./PillButton";
+import { scrollToId } from "./SmoothScroll";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface HeroProps {
   content: SiteContent["hero"];
+  theme: Theme;
 }
 
-export function Hero({ content }: HeroProps) {
+export function Hero({ content, theme }: HeroProps) {
   const taipeiTime = useTaipeiTime();
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -22,26 +27,36 @@ export function Hero({ content }: HeroProps) {
     offset: ["start start", "end start"],
   });
 
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const leftOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.4]);
+  const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -56]);
+  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.98]);
 
   return (
     <section
       ref={heroRef}
       id="top"
-      className="page-container relative flex min-h-[calc(100svh-5rem)] flex-col justify-between pb-10 pt-10 md:pb-14 md:pt-16"
+      className="relative flex min-h-[calc(100svh-5rem)] flex-col justify-between pb-10 pt-10 md:pb-14 md:pt-16"
     >
-      <motion.div
-        style={reducedMotion ? undefined : { opacity: heroOpacity, y: heroY }}
-        className="my-auto grid grid-cols-1 items-center gap-12 py-8 lg:grid-cols-12 lg:gap-12 xl:gap-16"
+      {/* Full-bleed interactive particle canvas fading smoothly into Manifesto */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-20 bottom-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_68%,transparent_100%)]"
       >
+        <AmbientField theme={theme} />
+      </div>
+
+      <div className="page-container relative z-10 my-auto grid grid-cols-1 items-center gap-12 py-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
         {/* Left: Typography-First Editorial Hero */}
-        <div className="lg:col-span-7">
+        <motion.div
+          style={reducedMotion ? undefined : { opacity: leftOpacity, y: leftY }}
+          className="lg:col-span-7"
+        >
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-            className="mb-7 inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300 sm:text-[13px]"
+            className="mb-7 inline-flex items-center gap-2 rounded-full bg-zinc-100/90 px-4 py-2 text-xs font-medium text-zinc-600 backdrop-blur-xs dark:bg-zinc-900/90 dark:text-zinc-300 sm:text-[13px]"
           >
             <Video className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
             <span>{content.eyebrow}</span>
@@ -86,7 +101,12 @@ export function Hero({ content }: HeroProps) {
             transition={{ duration: 0.65, delay: 0.26, ease: EASE_EDITORIAL }}
             className="mt-10 flex flex-wrap items-center gap-3.5"
           >
-            <PillButton href="#contact" variant="primary" className="px-7 py-3.5 text-[15px]">
+            <PillButton
+              href="#contact"
+              onClick={() => scrollToId("contact")}
+              variant="primary"
+              className="px-7 py-3.5 text-[15px]"
+            >
               {content.primaryCta}
             </PillButton>
             <PillButton
@@ -99,16 +119,17 @@ export function Hero({ content }: HeroProps) {
               {content.secondaryCta}
             </PillButton>
           </motion.div>
-        </div>
+        </motion.div>
 
-        {/* Right: Trial & Teaching Snapshot Card (causal.so flat tonal surface) */}
+        {/* Right: Trial & Teaching Snapshot Card with differential 2.5D parallax */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.2, ease: EASE_EDITORIAL }}
+          style={reducedMotion ? undefined : { y: cardY, scale: cardScale }}
           className="lg:col-span-5"
         >
-          <div className="rounded-3xl bg-zinc-100 p-7 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:p-9 lg:p-10">
+          <SpotlightCard className="rounded-3xl bg-zinc-100/90 p-7 backdrop-blur-xs dark:border dark:border-zinc-800/80 dark:bg-zinc-900/90 sm:p-9 lg:p-10">
             {/* Live Status + Taipei GMT+8 Clock Pill */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-6">
               <span className="inline-flex items-center gap-2 text-[13px] font-medium text-zinc-700 dark:text-zinc-300">
@@ -152,22 +173,26 @@ export function Hero({ content }: HeroProps) {
                 {content.snapshot.footerNote}
               </p>
             </div>
-          </div>
+          </SpotlightCard>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Subtle bottom chapter scroll cue */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.4, ease: EASE_EDITORIAL }}
-        className="flex justify-center pt-4 md:justify-start"
+        className="page-container relative z-10 flex justify-center pt-4 md:justify-start"
       >
         <a
-          href="#credentials"
+          href="#manifesto"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToId("manifesto");
+          }}
           className="group inline-flex items-center gap-2 text-xs font-medium tracking-wide text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
         >
-          <span>{content.scrollCue}</span>
+          <span className="link-sweep">{content.scrollCue}</span>
           <motion.span
             animate={reducedMotion ? undefined : { y: [0, 3, 0] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
