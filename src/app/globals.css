@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-inter-tight), var(--font-noto-tc), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-inter), var(--font-noto-tc), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11", "calt";
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Fluid full-bleed editorial container matching glebich.com edge margins */
+.page-container {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* Soft gradient-masked frosted navigation backdrop (inspired by causal.so) */
+.nav-masked-blur {
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #fafafa 92%, transparent) 0%,
+    color-mix(in srgb, #fafafa 82%, transparent) 68%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+.dark .nav-masked-blur {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #09090b 92%, transparent) 0%,
+    color-mix(in srgb, #09090b 82%, transparent) 68%,
+    transparent 100%
+  );
+}
+
+/* Deferred form validation styling (:user-invalid only triggers after user interaction or submit) */
+.form-field:user-invalid {
+  border-color: rgb(220 38 38 / 0.7);
+}
+
+.dark .form-field:user-invalid {
+  border-color: rgb(248 113 113 / 0.7);
+}
