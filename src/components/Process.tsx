@@ -100,7 +100,7 @@ export function Process({ content }: ProcessProps) {
   });
 
   return (
-    <ScrollAct id="process" className="bg-zinc-50 py-20 dark:bg-zinc-950 md:py-32">
+    <ScrollAct id="process" className="py-20 md:py-32">
       <div className="page-container">
         <SectionHeader
           index={content.index}

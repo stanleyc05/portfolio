@@ -28,7 +28,7 @@ export function FAQ({ content }: FAQProps) {
       id="faq"
       ariaLabelledBy="faq-heading"
       disableTransform
-      className="bg-zinc-50 py-20 dark:bg-zinc-950 md:py-32"
+      className="py-20 md:py-32"
     >
       <div className="page-container">
         <SectionHeader index={content.index} label={content.label} />

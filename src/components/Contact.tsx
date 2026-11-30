@@ -4,9 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Check, CheckCircle2, Copy, Mail, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, type CourseTrack, type CourseTrackId, type SiteContent } from "@/data/content";
-import type { Theme } from "@/hooks/useTheme";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
-import { AmbientField } from "./AmbientField";
 import { PillButton } from "./PillButton";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
@@ -17,7 +15,6 @@ interface ContactProps {
   tracks: CourseTrack[];
   selectedTrack: CourseTrackId;
   onChangeTrack: (trackId: CourseTrackId) => void;
-  theme: Theme;
 }
 
 type SubmitState = "idle" | "submitting" | "success" | "demo-success" | "error";
@@ -27,7 +24,6 @@ export function Contact({
   tracks,
   selectedTrack,
   onChangeTrack,
-  theme,
 }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
@@ -112,16 +108,8 @@ export function Contact({
   return (
     <ScrollAct
       id="contact"
-      className="relative bg-gradient-to-b from-zinc-50 via-zinc-100/90 to-zinc-100 py-20 dark:from-zinc-950 dark:via-zinc-900/85 dark:to-zinc-900 md:py-32"
+      className="relative bg-gradient-to-b from-transparent via-zinc-100/60 to-zinc-100/70 py-20 dark:via-zinc-900/45 dark:to-zinc-900/60 md:py-32"
     >
-      {/* Subtle closing ambient particle canvas */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_25%,black_75%,transparent_100%)]"
-      >
-        <AmbientField theme={theme} density={36} />
-      </div>
-
       <div className="page-container relative z-10">
         <SectionHeader index={content.index} label={content.label} />
 

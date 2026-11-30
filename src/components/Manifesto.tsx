@@ -57,7 +57,7 @@ export function Manifesto({ content }: ManifestoProps) {
     return (
       <section
         id="manifesto"
-        className="relative bg-gradient-to-b from-zinc-50 via-zinc-100/80 to-zinc-100/80 py-24 dark:from-zinc-950 dark:via-zinc-900/50 dark:to-zinc-900/50"
+        className="relative bg-gradient-to-b from-transparent via-zinc-100/55 to-zinc-100/55 py-24 dark:via-zinc-900/40 dark:to-zinc-900/40"
       >
         <div className="page-container">
           <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
@@ -78,7 +78,7 @@ export function Manifesto({ content }: ManifestoProps) {
     <section
       ref={containerRef}
       id="manifesto"
-      className="relative h-[170vh] bg-gradient-to-b from-zinc-50 via-zinc-100/80 to-zinc-100/80 dark:from-zinc-950 dark:via-zinc-900/50 dark:to-zinc-900/50 md:h-[190vh]"
+      className="relative h-[170vh] bg-gradient-to-b from-transparent via-zinc-100/55 to-zinc-100/55 dark:via-zinc-900/40 dark:to-zinc-900/40 md:h-[190vh]"
     >
       <div className="sticky top-0 flex h-[100svh] items-center">
         <div className="page-container">

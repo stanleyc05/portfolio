@@ -16,7 +16,7 @@ export function Credentials({ content }: CredentialsProps) {
   return (
     <ScrollAct
       id="credentials"
-      className="bg-gradient-to-b from-zinc-100/80 via-zinc-100/80 to-zinc-50 py-20 dark:from-zinc-900/50 dark:via-zinc-900/50 dark:to-zinc-950 md:py-32"
+      className="bg-gradient-to-b from-zinc-100/55 via-zinc-100/55 to-transparent py-20 dark:from-zinc-900/40 dark:via-zinc-900/40 dark:to-transparent md:py-32"
     >
       <div className="page-container">
         <SectionHeader

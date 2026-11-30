@@ -27,7 +27,7 @@ export function Footer({ content, navLinks }: FooterProps) {
   return (
     <footer
       ref={footerRef}
-      className="relative overflow-hidden border-t border-zinc-200/80 bg-gradient-to-b from-zinc-100 to-zinc-50 dark:border-zinc-800/80 dark:from-zinc-900 dark:to-zinc-950"
+      className="relative overflow-hidden border-t border-zinc-200/80 bg-gradient-to-b from-zinc-100/70 to-transparent dark:border-zinc-800/80 dark:from-zinc-900/60 dark:to-transparent"
     >
       <div className="page-container pt-14">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
@@ -38,9 +38,11 @@ export function Footer({ content, navLinks }: FooterProps) {
                 {SITE_CONFIG.chineseName}
               </span>
             </p>
-            <p className="mt-2 text-[15px] text-zinc-500 dark:text-zinc-400">
-              {content.tagline}
-            </p>
+            {content.tagline && (
+              <p className="mt-2 text-[15px] text-zinc-500 dark:text-zinc-400">
+                {content.tagline}
+              </p>
+            )}
           </div>
 
           <nav

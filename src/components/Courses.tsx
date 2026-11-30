@@ -27,7 +27,7 @@ export function Courses({ content, onSelectTrackForContact }: CoursesProps) {
   };
 
   return (
-    <ScrollAct id="courses" className="bg-zinc-50 py-20 dark:bg-zinc-950 md:py-32">
+    <ScrollAct id="courses" className="py-20 md:py-32">
       <div className="page-container">
         <SectionHeader
           index={content.index}

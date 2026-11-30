@@ -71,7 +71,7 @@ export function PortfolioApp() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll />
-      <div className="min-h-screen overflow-x-clip bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-50">
+      <div className="relative min-h-screen overflow-x-clip bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-50">
         <Navbar
           content={t.nav}
           locale={locale}
@@ -81,8 +81,8 @@ export function PortfolioApp() {
           activeSection={activeSection}
         />
 
-        <main>
-          <Hero content={t.hero} theme={theme} />
+        <main className="relative z-10">
+          <Hero content={t.hero} />
           <Manifesto content={t.manifesto} />
           <Credentials content={t.credentials} />
           <Courses
@@ -96,11 +96,12 @@ export function PortfolioApp() {
             tracks={t.courses.tracks}
             selectedTrack={selectedTrack}
             onChangeTrack={setSelectedTrack}
-            theme={theme}
           />
         </main>
 
-        <Footer content={t.footer} navLinks={t.nav.links} />
+        <div className="relative z-10">
+          <Footer content={t.footer} navLinks={t.nav.links} />
+        </div>
         <FloatingLineButton label={t.floatingLine.label} />
       </div>
     </MotionConfig>

@@ -166,7 +166,7 @@ export const SITE_CONFIG = {
   chineseName: "陳冠宇",
   lineId: "stanleychen05",
   lineUrl: "https://line.me/ti/p/~stanleychen05",
-  lineQrPath: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/line-qr-placeholder.svg`,
+  lineQrPath: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/line-qr.jpg`,
   email: "stanleyc0519@gmail.com",
   formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
 };
@@ -189,7 +189,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       themeToggleLabel: "切換淺色 / 深色模式",
     },
     hero: {
-      eyebrow: "線上一對一客製化英文家教 · Google Meet",
+      eyebrow: "",
       headlineLine1: "清晰有系統的英文指導，",
       headlineLine2: "讓每次開口都更有自信。",
       subheadline:
@@ -411,7 +411,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
         copiedLabel: "已複製",
         openLineCta: "開啟 LINE 加好友",
         emailLabel: "電子信箱",
-        qrCaption: "正式上線前可於 public/line-qr-placeholder.svg 替換為真實 QR Code",
+        qrCaption: "掃描上方 QR Code 加入 LINE 好友",
       },
       form: {
         title: "線上預約與課程諮詢",
@@ -442,7 +442,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       },
     },
     footer: {
-      tagline: "線上一對一客製化英文家教 · Google Meet",
+      tagline: "",
       taipeiLabel: "台北",
       rights: "All rights reserved.",
       watermark: "Stanley Chen",
@@ -468,7 +468,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       themeToggleLabel: "Toggle light / dark mode",
     },
     hero: {
-      eyebrow: "Online 1-on-1 English Coaching · Google Meet",
+      eyebrow: "",
       headlineLine1: "Clear, structured English coaching",
       headlineLine2: "built around your real goals.",
       subheadline:
@@ -706,7 +706,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
         copiedLabel: "Copied",
         openLineCta: "Open LINE",
         emailLabel: "Email",
-        qrCaption: "Replace public/line-qr-placeholder.svg with your real LINE QR anytime",
+        qrCaption: "Scan the QR code to add me on LINE",
       },
       form: {
         title: "Trial & Course Inquiry",
@@ -737,7 +737,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       },
     },
     footer: {
-      tagline: "Online 1-on-1 English Coaching · Google Meet",
+      tagline: "",
       taipeiLabel: "Taipei",
       rights: "All rights reserved.",
       watermark: "Stanley Chen",

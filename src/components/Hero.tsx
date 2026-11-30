@@ -2,22 +2,19 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, Video } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { SITE_CONFIG, type SiteContent } from "@/data/content";
 import { useTaipeiTime } from "@/hooks/useTaipeiTime";
-import type { Theme } from "@/hooks/useTheme";
 import { EASE_EDITORIAL } from "@/lib/motion";
-import { AmbientField } from "./AmbientField";
 import { PillButton } from "./PillButton";
 import { scrollToId } from "./SmoothScroll";
 import { SpotlightCard } from "./SpotlightCard";
 
 interface HeroProps {
   content: SiteContent["hero"];
-  theme: Theme;
 }
 
-export function Hero({ content, theme }: HeroProps) {
+export function Hero({ content }: HeroProps) {
   const taipeiTime = useTaipeiTime();
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -38,29 +35,22 @@ export function Hero({ content, theme }: HeroProps) {
       id="top"
       className="relative flex min-h-[calc(100svh-5rem)] flex-col justify-between pb-10 pt-10 md:pb-14 md:pt-16"
     >
-      {/* Full-bleed interactive particle canvas fading smoothly into Manifesto */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-20 bottom-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_68%,transparent_100%)]"
-      >
-        <AmbientField theme={theme} />
-      </div>
-
       <div className="page-container relative z-10 my-auto grid grid-cols-1 items-center gap-12 py-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
         {/* Left: Typography-First Editorial Hero */}
         <motion.div
           style={reducedMotion ? undefined : { opacity: leftOpacity, y: leftY }}
           className="lg:col-span-7"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-            className="mb-7 inline-flex items-center gap-2 rounded-full bg-zinc-100/90 px-4 py-2 text-xs font-medium text-zinc-600 backdrop-blur-xs dark:bg-zinc-900/90 dark:text-zinc-300 sm:text-[13px]"
-          >
-            <Video className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span>{content.eyebrow}</span>
-          </motion.div>
+          {content.eyebrow && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+              className="mb-7 inline-flex items-center gap-2 rounded-full bg-zinc-100/90 px-4 py-2 text-xs font-medium text-zinc-600 backdrop-blur-xs dark:bg-zinc-900/90 dark:text-zinc-300 sm:text-[13px]"
+            >
+              <span>{content.eyebrow}</span>
+            </motion.div>
+          )}
 
           {/* Masked Headline Reveal (glebich.com cue) */}
           <h1 className="font-display text-[clamp(2.4rem,4.5vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50">
