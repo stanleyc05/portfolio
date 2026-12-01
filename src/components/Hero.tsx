@@ -1,95 +1,146 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { SITE_CONFIG, type SiteContent } from "@/data/content";
-import { useTaipeiTime } from "@/hooks/useTaipeiTime";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { PillButton } from "./PillButton";
 import { scrollToId } from "./SmoothScroll";
-import { SpotlightCard } from "./SpotlightCard";
 
 interface HeroProps {
   content: SiteContent["hero"];
 }
 
 export function Hero({ content }: HeroProps) {
-  const taipeiTime = useTaipeiTime();
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+
+  const [typedCount, setTypedCount] = useState(0);
+  const [typingDone, setTypingDone] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
 
-  const leftOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.4]);
-  const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -56]);
-  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.98]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.3]);
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setTypedCount(content.title.length);
+      setTypingDone(true);
+      return;
+    }
+
+    setTypedCount(0);
+    setTypingDone(false);
+
+    const hasCJK = /[\u4e00-\u9fff]/.test(content.title);
+    const charDelay = hasCJK ? 65 : 42;
+    let current = 0;
+    let timerId = 0;
+    let doneTimerId = 0;
+
+    const step = () => {
+      current += 1;
+      setTypedCount(current);
+      if (current < content.title.length) {
+        timerId = window.setTimeout(step, charDelay);
+      } else {
+        doneTimerId = window.setTimeout(() => setTypingDone(true), 140);
+      }
+    };
+
+    timerId = window.setTimeout(step, 180);
+
+    return () => {
+      window.clearTimeout(timerId);
+      window.clearTimeout(doneTimerId);
+    };
+  }, [content.title, reducedMotion]);
+
+  const displayedTitle = reducedMotion
+    ? content.title
+    : content.title.slice(0, typedCount);
+  const showAfterTitle = Boolean(reducedMotion) || typingDone;
 
   return (
     <section
       ref={heroRef}
       id="top"
-      className="relative flex min-h-[calc(100svh-5rem)] flex-col justify-between pb-10 pt-10 md:pb-14 md:pt-16"
+      className="relative flex min-h-[calc(100svh-5rem)] flex-col items-center justify-between pb-10 pt-8 text-center md:pb-14 md:pt-12"
     >
-      <div className="page-container relative z-10 my-auto grid grid-cols-1 items-center gap-12 py-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-        {/* Left: Typography-First Editorial Hero */}
-        <motion.div
-          style={reducedMotion ? undefined : { opacity: leftOpacity, y: leftY }}
-          className="lg:col-span-7"
-        >
-          {content.eyebrow && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-              className="mb-7 inline-flex items-center gap-2 rounded-full bg-zinc-100/90 px-4 py-2 text-xs font-medium text-zinc-600 backdrop-blur-xs dark:bg-zinc-900/90 dark:text-zinc-300 sm:text-[13px]"
-            >
-              <span>{content.eyebrow}</span>
-            </motion.div>
-          )}
-
-          {/* Masked Headline Reveal (glebich.com cue) */}
-          <h1 className="font-display text-[clamp(2.4rem,4.5vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50">
-            <span className="block overflow-hidden pb-1">
-              <motion.span
-                initial={{ y: "105%" }}
-                animate={{ y: "0%" }}
-                transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-                className="block"
-              >
-                {content.headlineLine1}
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden pb-1">
-              <motion.span
-                initial={{ y: "105%" }}
-                animate={{ y: "0%" }}
-                transition={{ duration: 0.7, delay: 0.08, ease: EASE_EDITORIAL }}
-                className="block text-zinc-500 dark:text-zinc-400"
-              >
-                {content.headlineLine2}
-              </motion.span>
+      <motion.div
+        style={reducedMotion ? undefined : { opacity: heroOpacity, y: heroY }}
+        className="page-container my-auto flex flex-col items-center py-10"
+      >
+        <div className="mx-auto flex max-w-5xl flex-col items-center">
+          {/* Grand Centered Typewriter Title */}
+          <h1
+            aria-label={content.title}
+            className="min-h-[1.15em] font-display text-[clamp(2.8rem,6.2vw,5.6rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50"
+          >
+            <span className="sr-only">{content.title}</span>
+            <span aria-hidden="true">
+              {displayedTitle}
+              {!reducedMotion && (
+                <motion.span
+                  animate={
+                    typingDone
+                      ? { opacity: 0 }
+                      : { opacity: [1, 1, 0, 0] }
+                  }
+                  transition={
+                    typingDone
+                      ? { duration: 0.45, delay: 0.35 }
+                      : { duration: 0.75, repeat: Infinity, times: [0, 0.49, 0.5, 1] }
+                  }
+                  className="ml-1 inline-block h-[0.82em] w-[3px] translate-y-[0.06em] rounded-full bg-zinc-900 align-baseline dark:bg-zinc-100"
+                />
+              )}
             </span>
           </h1>
 
+          {/* Subtitle: revealed after typewriter completes */}
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.18, ease: EASE_EDITORIAL }}
-            className="mt-7 max-w-[60ch] text-base leading-[1.6] text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]"
+            initial={false}
+            animate={
+              showAfterTitle
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 18 }
+            }
+            transition={{ duration: 0.65, delay: showAfterTitle ? 0.05 : 0, ease: EASE_EDITORIAL }}
+            className="mt-6 font-display text-[clamp(1.35rem,2.4vw,2rem)] font-medium tracking-[-0.02em] text-zinc-500 dark:text-zinc-400"
           >
-            {content.subheadline}
+            {content.subtitle}
           </motion.p>
 
+          {/* Qualifications Bio Line */}
+          <motion.p
+            initial={false}
+            animate={
+              showAfterTitle
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 16 }
+            }
+            transition={{ duration: 0.65, delay: showAfterTitle ? 0.18 : 0, ease: EASE_EDITORIAL }}
+            className="mt-5 text-sm font-medium tracking-wide text-zinc-600 tabular-nums dark:text-zinc-400 sm:text-base"
+          >
+            {content.qualifications}
+          </motion.p>
+
+          {/* Dual Pill CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.26, ease: EASE_EDITORIAL }}
-            className="mt-10 flex flex-wrap items-center gap-3.5"
+            initial={false}
+            animate={
+              showAfterTitle
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 16 }
+            }
+            transition={{ duration: 0.65, delay: showAfterTitle ? 0.3 : 0, ease: EASE_EDITORIAL }}
+            className="mt-10 flex flex-wrap items-center justify-center gap-3.5"
           >
             <PillButton
               href="#contact"
@@ -109,70 +160,15 @@ export function Hero({ content }: HeroProps) {
               {content.secondaryCta}
             </PillButton>
           </motion.div>
-        </motion.div>
-
-        {/* Right: Trial & Teaching Snapshot Card with differential 2.5D parallax */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2, ease: EASE_EDITORIAL }}
-          style={reducedMotion ? undefined : { y: cardY, scale: cardScale }}
-          className="lg:col-span-5"
-        >
-          <SpotlightCard className="rounded-3xl bg-zinc-100/90 p-7 backdrop-blur-xs dark:border dark:border-zinc-800/80 dark:bg-zinc-900/90 sm:p-9 lg:p-10">
-            {/* Live Status + Taipei GMT+8 Clock Pill */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-6">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-zinc-700 dark:text-zinc-300">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#06C755] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#06C755]" />
-                </span>
-                {content.snapshot.statusLabel}
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-zinc-600 tabular-nums dark:bg-zinc-950 dark:text-zinc-300">
-                <span>{content.snapshot.taipeiLabel}</span>
-                <span className="text-zinc-300 dark:text-zinc-700">·</span>
-                <span className="text-zinc-900 dark:text-zinc-100">{taipeiTime}</span>
-                <span className="text-xs text-zinc-400">GMT+8</span>
-              </span>
-            </div>
-
-            <div className="border-t border-zinc-200/90 pt-6 dark:border-zinc-800">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                {content.snapshot.title}
-              </p>
-
-              <dl className="mt-4 divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
-                {content.snapshot.rows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex flex-col gap-0.5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                  >
-                    <dt className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
-                      {row.label}
-                    </dt>
-                    <dd className="text-[15px] font-medium text-zinc-900 tabular-nums dark:text-zinc-100 sm:text-right sm:text-base">
-                      {row.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <p className="mt-5 rounded-2xl bg-white/80 px-4 py-3.5 text-[13px] leading-relaxed text-zinc-500 dark:bg-zinc-950/60 dark:text-zinc-400">
-                {content.snapshot.footerNote}
-              </p>
-            </div>
-          </SpotlightCard>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
 
       {/* Subtle bottom chapter scroll cue */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.4, ease: EASE_EDITORIAL }}
-        className="page-container relative z-10 flex justify-center pt-4 md:justify-start"
+        initial={false}
+        animate={showAfterTitle ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+        transition={{ duration: 0.6, delay: showAfterTitle ? 0.45 : 0, ease: EASE_EDITORIAL }}
+        className="page-container flex justify-center pt-4"
       >
         <a
           href="#manifesto"

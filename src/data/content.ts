@@ -8,6 +8,8 @@ export interface CredentialItem {
   score: string;
   detail: string;
   badge: string;
+  certificateImage?: string;
+  certificatePlaceholder: string;
 }
 
 export interface CourseTrack {
@@ -49,20 +51,12 @@ export interface SiteContent {
     themeToggleLabel: string;
   };
   hero: {
-    eyebrow: string;
-    headlineLine1: string;
-    headlineLine2: string;
-    subheadline: string;
+    title: string;
+    subtitle: string;
+    qualifications: string;
     primaryCta: string;
     secondaryCta: string;
     scrollCue: string;
-    snapshot: {
-      statusLabel: string;
-      taipeiLabel: string;
-      title: string;
-      rows: { label: string; value: string }[];
-      footerNote: string;
-    };
   };
   manifesto: {
     label: string;
@@ -75,6 +69,7 @@ export interface SiteContent {
     actionLabel: string;
     heading: string;
     subheading: string;
+    pillarHint: string;
     scores: CredentialItem[];
     about: {
       eyebrow: string;
@@ -189,26 +184,12 @@ export const CONTENT: Record<Locale, SiteContent> = {
       themeToggleLabel: "切換淺色 / 深色模式",
     },
     hero: {
-      eyebrow: "",
-      headlineLine1: "清晰有系統的英文指導，",
-      headlineLine2: "讓每次開口都更有自信。",
-      subheadline:
-        "多益 990 滿分、雅思 8.0、全民英檢高級通過。結合 4 年跨年齡層教學與線上平台實戰經驗，為職場人士、檢定考生、大學生與國中小學生量身規劃一對一課程。",
+      title: "Stanley 線上英文家教",
+      subtitle: "為每位學習者量身打造的線上英文課程。",
+      qualifications: "TOEIC 990 滿分 · IELTS 8.0 · 全民英檢高級",
       primaryCta: "預約 25 分鐘免費試聽",
       secondaryCta: "加入 LINE 詢問",
       scrollCue: "向下滑動了解課程",
-      snapshot: {
-        statusLabel: "開放預約新學員",
-        taipeiLabel: "台北時間",
-        title: "課程與試聽概覽",
-        rows: [
-          { label: "授課方式", value: "Google Meet 線上一對一" },
-          { label: "正式課時", value: "每堂 50 分鐘 · 附課後筆記" },
-          { label: "免費體驗", value: "25 分鐘試聽與程度評估" },
-          { label: "專業認證", value: "TOEIC 990 · IELTS 8.0 · GEPT 高級" },
-        ],
-        footerNote: "課後依目標與頻率提供透明客製方案報價，無強迫推銷。",
-      },
     },
     manifesto: {
       label: "教學理念",
@@ -229,6 +210,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       heading: "經過驗證的語言實力，加上懂台灣學習者的教學經驗。",
       subheading:
         "不只考出高分，更懂得如何把複雜的語感、文法與表達邏輯拆解成好吸收的步驟。",
+      pillarHint: "點擊任一張卡片或下方標籤切換檢視證書",
       scores: [
         {
           id: "toeic",
@@ -236,6 +218,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "990",
           detail: "聽力與閱讀雙滿分，熟悉商務情境與高分作答策略。",
           badge: "滿分認證",
+          certificateImage: "",
+          certificatePlaceholder: "TOEIC 990 官方成績單預留位置",
         },
         {
           id: "ielts",
@@ -243,6 +227,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "8.0",
           detail: "達 CEFR C1+/C2 學術流利水準，精準掌握口說與寫作評分標準。",
           badge: "Overall Band",
+          certificateImage: "",
+          certificatePlaceholder: "IELTS 8.0 官方成績單預留位置",
         },
         {
           id: "gept",
@@ -250,6 +236,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "高級",
           detail: "聽說讀寫全面通過，深入理解台灣升學與檢定評量脈絡。",
           badge: "Advanced",
+          certificateImage: "",
+          certificatePlaceholder: "GEPT 全民英檢高級證書預留位置",
         },
       ],
       about: {
@@ -468,26 +456,12 @@ export const CONTENT: Record<Locale, SiteContent> = {
       themeToggleLabel: "Toggle light / dark mode",
     },
     hero: {
-      eyebrow: "",
-      headlineLine1: "Clear, structured English coaching",
-      headlineLine2: "built around your real goals.",
-      subheadline:
-        "TOEIC 990, IELTS 8.0, and GEPT Advanced. With 4 years of teaching across all ages and proficiency levels—including online experience at Etalking and AMC—I help learners speak, test, and communicate with confidence.",
+      title: "Stanley's Online EFL Tutoring",
+      subtitle: "Tailored EFL lessons for anybody.",
+      qualifications: "TOEIC 990 · IELTS 8.0 · GEPT Advanced",
       primaryCta: "Book a Free 25-Min Trial",
       secondaryCta: "Message on LINE",
       scrollCue: "Scroll to explore",
-      snapshot: {
-        statusLabel: "Accepting New Students",
-        taipeiLabel: "Taipei",
-        title: "Lesson & Trial Snapshot",
-        rows: [
-          { label: "Format", value: "1-on-1 Online via Google Meet" },
-          { label: "Sessions", value: "50 min · Custom Lesson Notes" },
-          { label: "Free Trial", value: "25-Min Level Check & Demo" },
-          { label: "Credentials", value: "TOEIC 990 · IELTS 8.0 · GEPT Adv." },
-        ],
-        footerNote: "Transparent package quotes shared after your free trial—zero pressure.",
-      },
     },
     manifesto: {
       label: "Philosophy",
@@ -521,9 +495,10 @@ export const CONTENT: Record<Locale, SiteContent> = {
       index: "01",
       label: "Credentials & Background",
       actionLabel: "Book a free level check",
-      heading: "Verified English proficiency paired with practical teaching experience.",
+      heading: "Verified proficiency, built for real student progress.",
       subheading:
         "High scores prove language mastery—four years of real coaching turns that mastery into clear, repeatable progress for students.",
+      pillarHint: "Click any card or selector below to rotate and inspect",
       scores: [
         {
           id: "toeic",
@@ -531,6 +506,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "990",
           detail: "Perfect score across both sections, with deep familiarity in workplace & test strategies.",
           badge: "Perfect Score",
+          certificateImage: "",
+          certificatePlaceholder: "TOEIC 990 Certificate (Coming Soon)",
         },
         {
           id: "ielts",
@@ -538,6 +515,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "8.0",
           detail: "CEFR C1+/C2 academic fluency with sharp command of speaking & writing band rubrics.",
           badge: "Overall Band",
+          certificateImage: "",
+          certificatePlaceholder: "IELTS 8.0 Test Report (Coming Soon)",
         },
         {
           id: "gept",
@@ -545,6 +524,8 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "Advanced",
           detail: "Full four-skill certification at Taiwan's highest national English proficiency tier.",
           badge: "全民英檢高級",
+          certificateImage: "",
+          certificatePlaceholder: "GEPT Advanced Certificate (Coming Soon)",
         },
       ],
       about: {

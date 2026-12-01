@@ -87,7 +87,7 @@ export function Navbar({
         {/* Brand Wordmark */}
         <a
           href="#top"
-          className="flex items-baseline gap-2 font-display text-lg font-semibold tracking-tight text-zinc-900 transition-opacity hover:opacity-80 dark:text-zinc-50 sm:text-[19px]"
+          className="flex shrink-0 items-baseline gap-1.5 whitespace-nowrap font-display text-base font-semibold tracking-tight text-zinc-900 transition-opacity hover:opacity-80 dark:text-zinc-50 sm:gap-2 sm:text-[19px]"
         >
           <span>{content.brand}</span>
           <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">
@@ -123,12 +123,12 @@ export function Navbar({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           {/* Bilingual Segmented Pill Toggle */}
           <div
             role="group"
             aria-label="Language"
-            className="relative flex items-center rounded-full bg-zinc-100 p-0.5 text-[13px] font-medium dark:bg-zinc-900"
+            className="relative flex items-center rounded-full bg-zinc-100 p-0.5 text-xs font-medium dark:bg-zinc-900 sm:text-[13px]"
           >
             {(["zh-TW", "en"] as const).map((langOption) => {
               const active = locale === langOption;
@@ -137,7 +137,7 @@ export function Navbar({
                   key={langOption}
                   type="button"
                   onClick={() => onChangeLocale(langOption)}
-                  className={`relative z-10 rounded-full px-3 py-1 transition-colors ${
+                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1 transition-colors sm:px-3 ${
                     active
                       ? "text-zinc-900 dark:text-zinc-50"
                       : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
