@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Award, ChevronLeft, ChevronRight } from "lucide-react";
+import { Award } from "lucide-react";
 import type { SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
 import { ScrollAct } from "./ScrollAct";
@@ -24,7 +25,15 @@ export function Credentials({ content }: CredentialsProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   const aboutRef = useRef<HTMLDivElement>(null);
+  const didDragRef = useRef(false);
   const reducedMotion = useReducedMotion();
+
+  const dragX = useMotionValue(0);
+  const smoothDragX = useSpring(dragX, {
+    stiffness: 320,
+    damping: 32,
+  });
+  const dragRotateY = useTransform(smoothDragX, [-160, 0, 160], [-10, 0, 10]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -81,9 +90,57 @@ export function Credentials({ content }: CredentialsProps) {
           </h2>
         </motion.div>
 
-        {/* Part A: 3D Rotating Pillar Card Showcase */}
-        <div className="mt-12 md:mt-16">
-          <div className="relative mx-auto flex h-[470px] w-full items-center justify-center [perspective:1200px] sm:h-[520px]">
+        {/* Part A: 3D Rotating Pillar Card Showcase (horizontal drag + click) */}
+        <div className="mt-12 [perspective:1200px] md:mt-16">
+          <motion.div
+            tabIndex={0}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={content.label}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                handlePrev();
+              } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                handleNext();
+              }
+            }}
+            onPanStart={() => {
+              didDragRef.current = true;
+            }}
+            onPan={(_, info) => {
+              if (reducedMotion) return;
+              const clamped = Math.max(-140, Math.min(140, info.offset.x));
+              dragX.set(clamped);
+            }}
+            onPanEnd={(_, info) => {
+              dragX.set(0);
+              if (info.offset.x < -42 || info.velocity.x < -280) {
+                handleNext();
+              } else if (info.offset.x > 42 || info.velocity.x > 280) {
+                handlePrev();
+              }
+              window.setTimeout(() => {
+                didDragRef.current = false;
+              }, 60);
+            }}
+            onPointerCancel={() => {
+              dragX.set(0);
+              didDragRef.current = false;
+            }}
+            style={
+              reducedMotion
+                ? { touchAction: "pan-y" }
+                : {
+                    touchAction: "pan-y",
+                    transformStyle: "preserve-3d",
+                    x: smoothDragX,
+                    rotateY: dragRotateY,
+                  }
+            }
+            className="relative mx-auto flex h-[470px] w-full cursor-grab select-none items-center justify-center outline-none active:cursor-grabbing sm:h-[520px]"
+          >
             {content.scores.map((item, idx) => {
               const rawRel = (idx - activeIndex + total) % total;
               // 0 -> front, 1 -> right, 2 -> left (-1)
@@ -129,7 +186,7 @@ export function Credentials({ content }: CredentialsProps) {
                     transformStyle: "preserve-3d",
                   }}
                   onClick={() => {
-                    if (!isFront) setActiveIndex(idx);
+                    if (!isFront && !didDragRef.current) setActiveIndex(idx);
                   }}
                   onKeyDown={(e) => {
                     if (!isFront && (e.key === "Enter" || e.key === " ")) {
@@ -141,7 +198,7 @@ export function Credentials({ content }: CredentialsProps) {
                   tabIndex={isFront ? undefined : 0}
                   aria-label={isFront ? undefined : `${item.label} ${item.score}`}
                   className={`absolute w-full max-w-[540px] ${
-                    isFront ? "cursor-default" : "cursor-pointer"
+                    isFront ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                   }`}
                 >
                   <SpotlightCard
@@ -197,62 +254,7 @@ export function Credentials({ content }: CredentialsProps) {
                 </motion.div>
               );
             })}
-          </div>
-
-          {/* Pillar Selector Controls */}
-          <div className="mt-6 flex flex-col items-center gap-4">
-            <div className="flex max-w-full items-center justify-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous credential"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:h-10 sm:w-10"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-
-              <div className="flex items-center justify-center gap-1 rounded-full bg-zinc-100 p-1 dark:border dark:border-zinc-800/80 dark:bg-zinc-900 sm:gap-1.5 sm:p-1.5">
-                {content.scores.map((item, idx) => {
-                  const isActive = idx === activeIndex;
-                  const shortName = item.id.toUpperCase();
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold tracking-tight transition-colors sm:px-4 sm:text-[13px] ${
-                        isActive
-                          ? "text-zinc-900 dark:text-zinc-50"
-                          : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="active-pillar-pill"
-                          transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-                          className="absolute inset-0 -z-10 rounded-full bg-white shadow-xs dark:bg-zinc-800"
-                        />
-                      )}
-                      {shortName} · {item.score}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next credential"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:h-10 sm:w-10"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500">
-              {content.pillarHint}
-            </p>
-          </div>
+          </motion.div>
         </div>
 
         {/* Part B: About Me Portal Card (antigravity.google scroll-zoom cue) */}

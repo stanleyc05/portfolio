@@ -69,7 +69,6 @@ export interface SiteContent {
     actionLabel: string;
     heading: string;
     subheading: string;
-    pillarHint: string;
     scores: CredentialItem[];
     about: {
       eyebrow: string;
@@ -195,11 +194,9 @@ export const CONTENT: Record<Locale, SiteContent> = {
       label: "教學理念",
       tokens: [
         "真正的英文流利度，",
-        "不是靠死背課本累積的。",
-        "而是透過清晰的回饋、",
-        "真實的互動對話，",
-        "以及專屬於你的穩定節奏，",
-        "一步步自然建立起來。",
+        "來自大量接觸目標語言。",
+        "我的課程依你的需求與程度量身設計，",
+        "打造既有趣又高效的學習體驗。",
       ],
       caption: "一對一客製指導 · 讓每一次練習都確實累積",
     },
@@ -207,10 +204,9 @@ export const CONTENT: Record<Locale, SiteContent> = {
       index: "01",
       label: "專業認證與背景",
       actionLabel: "預約免費程度評估",
-      heading: "經過驗證的語言實力，加上懂台灣學習者的教學經驗。",
+      heading: "我的專業認證：",
       subheading:
         "不只考出高分，更懂得如何把複雜的語感、文法與表達邏輯拆解成好吸收的步驟。",
-      pillarHint: "點擊任一張卡片或下方標籤切換檢視證書",
       scores: [
         {
           id: "toeic",
@@ -260,7 +256,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       label: "四大專攻課程",
       actionLabel: "預約試聽確認方向",
       heading: "四條清晰路線，為不同階段量身打造。",
-      subheading: "選擇最符合你目前目標的類別，快速了解課程重點。",
+      subheading: "",
       idealForLabel: "適合對象",
       focusLabel: "課程核心重點",
       tracks: [
@@ -327,7 +323,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       label: "上課流程",
       actionLabel: "立即預約第一步",
       heading: "三個簡單步驟，開始你的專屬學習節奏。",
-      subheading: "沒有複雜綁約，從一次輕鬆的 25 分鐘免費試聽開始認識彼此。",
+      subheading: "",
       steps: [
         {
           number: "01",
@@ -466,28 +462,33 @@ export const CONTENT: Record<Locale, SiteContent> = {
     manifesto: {
       label: "Philosophy",
       tokens: [
-        "Real",
+        "True",
         "fluency",
-        "isn't",
-        "built",
+        "comes",
         "from",
-        "memorizing",
-        "textbooks.",
-        "It",
-        "grows",
-        "from",
-        "clear",
-        "feedback,",
-        "natural",
-        "conversation,",
-        "and",
-        "a",
-        "calm",
-        "weekly",
-        "rhythm",
-        "tailored",
+        "exposure",
         "to",
-        "you.",
+        "the",
+        "target",
+        "language.",
+        "My",
+        "courses",
+        "are",
+        "designed",
+        "around",
+        "your",
+        "needs",
+        "and",
+        "proficiency",
+        "level",
+        "to",
+        "create",
+        "a",
+        "fun",
+        "and",
+        "effective",
+        "learning",
+        "experience.",
       ],
       caption: "1-on-1 tailored coaching · Every session compounds",
     },
@@ -495,10 +496,9 @@ export const CONTENT: Record<Locale, SiteContent> = {
       index: "01",
       label: "Credentials & Background",
       actionLabel: "Book a free level check",
-      heading: "Verified proficiency, built for real student progress.",
+      heading: "My qualifications:",
       subheading:
         "High scores prove language mastery—four years of real coaching turns that mastery into clear, repeatable progress for students.",
-      pillarHint: "Click any card or selector below to rotate and inspect",
       scores: [
         {
           id: "toeic",
@@ -548,7 +548,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       label: "Courses & Programs",
       actionLabel: "Discuss your track",
       heading: "Four focused tracks designed for where you are right now.",
-      subheading: "Select a track to see who it is built for and what we focus on.",
+      subheading: "",
       idealForLabel: "Ideal For",
       focusLabel: "Core Focus",
       tracks: [
@@ -615,7 +615,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       label: "How It Works",
       actionLabel: "Start with Step 01",
       heading: "Three simple steps to start your study rhythm.",
-      subheading: "No rigid contracts—begin with a relaxed 25-minute free trial on Google Meet.",
+      subheading: "",
       steps: [
         {
           number: "01",

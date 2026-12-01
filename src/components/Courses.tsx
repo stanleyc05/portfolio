@@ -46,9 +46,6 @@ export function Courses({ content, onSelectTrackForContact }: CoursesProps) {
           <h2 className="font-display text-[clamp(2rem,3.3vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-zinc-900 dark:text-zinc-50">
             {content.heading}
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg lg:text-[19px]">
-            {content.subheading}
-          </p>
         </motion.div>
 
         {/* Interactive 4-Track Pill Tabs */}
