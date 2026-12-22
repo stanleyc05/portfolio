@@ -280,7 +280,17 @@ const worker = {
     const buffer = await audio.arrayBuffer();
     const base64Audio = arrayBufferToBase64(buffer);
     const mimeType = normalizeAudioMimeType(audio.type);
-    const model = env.GEMINI_MODEL || "gemini-4-hydrogen";
+    const primaryModel = env.GEMINI_MODEL || "gemini-4-hydrogen";
+    const fallbackModels = (
+      env.GEMINI_FALLBACK_MODELS || "gemini-4-hydrogen,gemini-3.5-flash-lite,gemini-3.6-flash"
+    )
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const modelCandidates = [
+      primaryModel,
+      ...fallbackModels.filter((candidate) => candidate !== primaryModel),
+    ];
 
     const systemInstruction = [
       "You are an encouraging, experienced EFL speaking examiner evaluating a short 1-minute English placement sample for a 1-on-1 online English tutor.",
@@ -296,50 +306,77 @@ const worker = {
       "Listen to the audio recording and return the structured JSON evaluation.",
     ].join("\n");
 
-    let geminiRes;
-    try {
-      geminiRes = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
-        {
-          method: "POST",
-          headers: {
-            "x-goog-api-key": env.GEMINI_API_KEY,
-            "Content-Type": "application/json",
-            "Api-Revision": "2026-05-20",
-          },
-          body: JSON.stringify({
-            model,
-            store: false,
-            system_instruction: systemInstruction,
-            input: [
-              { type: "text", text: userPrompt },
-              {
-                type: "audio",
-                data: base64Audio,
-                mime_type: mimeType,
-              },
-            ],
-            response_format: {
-              type: "text",
-              mime_type: "application/json",
-              schema: RESPONSE_SCHEMA,
+    const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+    let geminiRes = null;
+    let lastStatus = 0;
+
+    for (let i = 0; i < modelCandidates.length; i += 1) {
+      const model = modelCandidates[i];
+      try {
+        geminiRes = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/interactions",
+          {
+            method: "POST",
+            headers: {
+              "x-goog-api-key": env.GEMINI_API_KEY,
+              "Content-Type": "application/json",
+              "Api-Revision": "2026-05-20",
             },
-          }),
-        }
+            body: JSON.stringify({
+              model,
+              store: false,
+              system_instruction: systemInstruction,
+              input: [
+                { type: "text", text: userPrompt },
+                {
+                  type: "audio",
+                  data: base64Audio,
+                  mime_type: mimeType,
+                },
+              ],
+              response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: RESPONSE_SCHEMA,
+              },
+            }),
+          }
+        );
+      } catch {
+        geminiRes = null;
+        lastStatus = 0;
+        if (i < modelCandidates.length - 1) continue;
+        return jsonResponse(
+          { error: "Unable to reach Gemini API." },
+          502,
+          corsHeaders
+        );
+      }
+
+      if (geminiRes.ok) {
+        break;
+      }
+
+      lastStatus = geminiRes.status;
+      const errorText = await geminiRes.text().catch(() => "");
+      console.error(
+        `Gemini API error (${model}):`,
+        geminiRes.status,
+        errorText.slice(0, 500)
       );
-    } catch {
-      return jsonResponse(
-        { error: "Unable to reach Gemini API." },
-        502,
-        corsHeaders
-      );
+
+      if (!RETRYABLE_STATUSES.has(geminiRes.status) || i === modelCandidates.length - 1) {
+        return jsonResponse(
+          { error: `AI evaluation service returned ${geminiRes.status}.` },
+          502,
+          corsHeaders
+        );
+      }
     }
 
-    if (!geminiRes.ok) {
-      const errorText = await geminiRes.text().catch(() => "");
-      console.error("Gemini API error:", geminiRes.status, errorText.slice(0, 500));
+    if (!geminiRes || !geminiRes.ok) {
       return jsonResponse(
-        { error: `AI evaluation service returned ${geminiRes.status}.` },
+        { error: `AI evaluation service returned ${lastStatus || 502}.` },
         502,
         corsHeaders
       );
