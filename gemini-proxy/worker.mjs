@@ -6,6 +6,48 @@
 
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024; // 5 MB max for ~60s compressed speech
 const MAX_DURATION_SECONDS = 65;
+const DEFAULT_RATE_LIMIT_MAX = 6;
+const DEFAULT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_RATE_LIMIT_ENTRIES = 1000;
+
+// Best-effort per-isolate rate limiter (zero extra bindings required).
+const rateLimitBuckets = new Map();
+
+function checkRateLimit(request, env) {
+  const maxRequests = Math.max(1, Number(env.RATE_LIMIT_MAX) || DEFAULT_RATE_LIMIT_MAX);
+  const windowMs = Math.max(
+    1000,
+    Number(env.RATE_LIMIT_WINDOW_MS) || DEFAULT_RATE_LIMIT_WINDOW_MS
+  );
+  const ip =
+    request.headers.get("CF-Connecting-IP") ||
+    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "unknown";
+
+  const now = Date.now();
+  const cutoff = now - windowMs;
+
+  if (rateLimitBuckets.size >= MAX_RATE_LIMIT_ENTRIES) {
+    for (const [key, timestamps] of rateLimitBuckets) {
+      const recent = timestamps.filter((ts) => ts > cutoff);
+      if (recent.length === 0) rateLimitBuckets.delete(key);
+      else rateLimitBuckets.set(key, recent);
+    }
+  }
+
+  const recent = (rateLimitBuckets.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxRequests) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((recent[0] + windowMs - now) / 1000)
+    );
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  recent.push(now);
+  rateLimitBuckets.set(ip, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
 
 const SUPPORTED_AUDIO_MIMES = new Set([
   "audio/wav",
@@ -175,6 +217,20 @@ const worker = {
         { error: "Server missing GEMINI_API_KEY secret." },
         500,
         corsHeaders
+      );
+    }
+
+    const rateLimit = checkRateLimit(request, env);
+    if (!rateLimit.allowed) {
+      return jsonResponse(
+        {
+          error: `Too many requests. Please wait ${rateLimit.retryAfterSeconds} seconds and try again.`,
+        },
+        429,
+        {
+          ...corsHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        }
       );
     }
 
