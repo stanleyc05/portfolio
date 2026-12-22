@@ -69,6 +69,7 @@ export function Contact({
     setSubmitState("submitting");
 
     const payload: Record<string, unknown> = {
+      _subject: `New Trial Inquiry: ${name} (${selectedTrack})`,
       name,
       contact: contactInfo,
       track: selectedTrack,

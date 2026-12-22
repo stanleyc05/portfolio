@@ -84,6 +84,9 @@ export interface SiteContent {
       heading: string;
       paragraphs: string[];
       highlights: { label: string; value: string }[];
+      photoPath?: string;
+      photoAlt?: string;
+      photoCaption?: string;
     };
   };
   courses: {
@@ -225,6 +228,13 @@ export interface SiteContent {
     taipeiLabel: string;
     rights: string;
     watermark: string;
+    privacy: {
+      triggerLabel: string;
+      title: string;
+      closeLabel: string;
+      sections: { heading: string; body: string }[];
+      updatedLabel: string;
+    };
   };
   floatingLine: {
     label: string;
@@ -234,12 +244,14 @@ export interface SiteContent {
 /**
  * Single place to update your personal links, LINE ID, email, QR image, and form endpoint.
  */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const SITE_CONFIG = {
   englishName: "Stanley Chen",
   chineseName: "陳冠宇",
   lineId: "stanleychen05",
   lineUrl: "https://line.me/ti/p/~stanleychen05",
-  lineQrPath: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/line-qr.jpg`,
+  lineQrPath: `${basePath}/line-qr.jpg`,
   email: "stanleyc0519@gmail.com",
   formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
   speakingEvalEndpoint: process.env.NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT || "",
@@ -295,16 +307,16 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "990",
           detail: "聽力與閱讀雙滿分，熟悉商務情境與高分作答策略。",
           badge: "滿分認證",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-toeic.jpg`,
           certificatePlaceholder: "TOEIC 990 官方成績單預留位置",
         },
         {
           id: "ielts",
           label: "IELTS 雅思考試",
           score: "8.0",
-          detail: "達 CEFR C1+/C2 學術流利水準，精準掌握口說與寫作評分標準。",
+          detail: "達 CEFR C1 學術流利水準，精準掌握口說與寫作評分標準。",
           badge: "Overall Band",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-ielts.jpg`,
           certificatePlaceholder: "IELTS 8.0 官方成績單預留位置",
         },
         {
@@ -313,7 +325,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "高級",
           detail: "聽說讀寫全面通過，深入理解台灣升學與檢定評量脈絡。",
           badge: "Advanced",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-gept.jpg`,
           certificatePlaceholder: "GEPT 全民英檢高級證書預留位置",
         },
       ],
@@ -330,6 +342,9 @@ export const CONTENT: Record<Locale, SiteContent> = {
           { label: "平台經歷", value: "Etalking · 空中美語 (AMC)" },
           { label: "授課語言", value: "全英文 / 中英雙語彈性引導" },
         ],
+        photoPath: `${basePath}/portrait.jpg`,
+        photoAlt: "Stanley Chen 陳冠宇 presenting EFL research poster",
+        photoCaption: "英語教學研究海報發表 · NTUT",
       },
     },
     courses: {
@@ -617,6 +632,26 @@ export const CONTENT: Record<Locale, SiteContent> = {
       taipeiLabel: "台北",
       rights: "All rights reserved.",
       watermark: "Stanley Chen",
+      privacy: {
+        triggerLabel: "隱私與資料說明",
+        title: "隱私與資料處理說明",
+        closeLabel: "關閉",
+        sections: [
+          {
+            heading: "預約表單資料",
+            body: "你在預約表單填寫的姓名、聯絡方式、課程方向與訊息，僅用於聯繫安排免費試聽與課程諮詢，不會販售或提供給任何第三方行銷單位。",
+          },
+          {
+            heading: "AI 口說檢測音檔（選填）",
+            body: "本功能完全為選填，僅在你主動點擊「開始錄音」後才會啟用麥克風。音檔會加密傳送至 Google Gemini API 產生即時的程度估計與建議回饋，不會在本網站公開展示；你可以隨時選擇「不附加」或「重新錄製」。",
+          },
+          {
+            heading: "瀏覽器本機儲存",
+            body: "本網站僅使用 localStorage 儲存你的介面語言偏好（繁中 / EN）與深淺色主題設定，不使用廣告追蹤 Cookie。",
+          },
+        ],
+        updatedLabel: "如需刪除你的諮詢紀錄，請直接來信或透過 LINE 聯繫。",
+      },
     },
     floatingLine: {
       label: "LINE 詢問試聽",
@@ -694,16 +729,16 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "990",
           detail: "Perfect score across both sections, with deep familiarity in workplace & test strategies.",
           badge: "Perfect Score",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-toeic.jpg`,
           certificatePlaceholder: "TOEIC 990 Certificate (Coming Soon)",
         },
         {
           id: "ielts",
           label: "IELTS Academic",
           score: "8.0",
-          detail: "CEFR C1+/C2 academic fluency with sharp command of speaking & writing band rubrics.",
+          detail: "CEFR C1 academic fluency with sharp command of speaking & writing band rubrics.",
           badge: "Overall Band",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-ielts.jpg`,
           certificatePlaceholder: "IELTS 8.0 Test Report (Coming Soon)",
         },
         {
@@ -712,7 +747,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
           score: "Advanced",
           detail: "Full four-skill certification at Taiwan's highest national English proficiency tier.",
           badge: "全民英檢高級",
-          certificateImage: "",
+          certificateImage: `${basePath}/cert-gept.jpg`,
           certificatePlaceholder: "GEPT Advanced Certificate (Coming Soon)",
         },
       ],
@@ -729,6 +764,9 @@ export const CONTENT: Record<Locale, SiteContent> = {
           { label: "Online Platforms", value: "Etalking & AMC (空中美語)" },
           { label: "Instruction", value: "Full English or Bilingual Support" },
         ],
+        photoPath: `${basePath}/portrait.jpg`,
+        photoAlt: "Stanley Chen presenting an EFL research poster",
+        photoCaption: "Presenting EFL research · NTUT",
       },
     },
     courses: {
@@ -1026,6 +1064,26 @@ export const CONTENT: Record<Locale, SiteContent> = {
       taipeiLabel: "Taipei",
       rights: "All rights reserved.",
       watermark: "Stanley Chen",
+      privacy: {
+        triggerLabel: "Privacy",
+        title: "Privacy & Data Handling",
+        closeLabel: "Close",
+        sections: [
+          {
+            heading: "Booking Inquiry Form",
+            body: "Details you submit in the contact form (name, LINE ID or email, course track, and message) are used solely to reply to your inquiry and schedule your free trial. They are never sold or shared for third-party marketing.",
+          },
+          {
+            heading: "Optional AI Speaking Check Audio",
+            body: "The speaking check is completely optional and your microphone is only activated after you click Record. Audio is sent securely to the Google Gemini API solely to generate your feedback summary and is never published on this site. You can discard or re-record at any time.",
+          },
+          {
+            heading: "Browser Storage",
+            body: "This site only uses localStorage to remember your language preference (zh-TW / EN) and light/dark theme. No advertising or tracking cookies are used.",
+          },
+        ],
+        updatedLabel: "To request removal of any inquiry message, please reach out by email or LINE.",
+      },
     },
     floatingLine: {
       label: "Chat on LINE",

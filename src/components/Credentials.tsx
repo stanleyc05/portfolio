@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -9,7 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Award } from "lucide-react";
+import { Award, X, ZoomIn } from "lucide-react";
 import type { SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
 import { ScrollAct } from "./ScrollAct";
@@ -23,6 +24,16 @@ interface CredentialsProps {
 export function Credentials({ content }: CredentialsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [zoomedCert, setZoomedCert] = useState<{ src: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    if (!zoomedCert) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomedCert(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomedCert]);
 
   const aboutRef = useRef<HTMLDivElement>(null);
   const didDragRef = useRef(false);
@@ -230,15 +241,46 @@ export function Credentials({ content }: CredentialsProps) {
                       </p>
                     </div>
 
-                    {/* Reserved Certificate Preview Frame */}
-                    <div className="mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/80 dark:border-zinc-700 dark:bg-zinc-900/60">
+                    {/* Certificate Preview Frame */}
+                    <div
+                      className={`relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl ${
+                        item.certificateImage
+                          ? "border border-zinc-200/80 bg-white dark:border-zinc-700/80"
+                          : "border border-dashed border-zinc-300 bg-zinc-50/80 dark:border-zinc-700 dark:bg-zinc-900/60"
+                      }`}
+                    >
                       {item.certificateImage ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={item.certificateImage}
-                          alt={`${item.label} certificate`}
-                          className="h-full w-full object-cover"
-                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            if (!isFront || didDragRef.current) return;
+                            e.stopPropagation();
+                            setZoomedCert({
+                              src: item.certificateImage!,
+                              alt: `${item.label} certificate`,
+                            });
+                          }}
+                          className={`group relative block h-full w-full p-2 ${
+                            isFront ? "cursor-zoom-in" : "cursor-pointer"
+                          }`}
+                          aria-label={`${item.label} ${item.score}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.certificateImage}
+                            alt={`${item.label} certificate`}
+                            draggable={false}
+                            className="h-full w-full object-contain"
+                          />
+                          {isFront && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900/75 text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+                            >
+                              <ZoomIn className="h-4 w-4" />
+                            </span>
+                          )}
+                        </button>
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 px-4 text-center">
                           <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
@@ -287,7 +329,25 @@ export function Credentials({ content }: CredentialsProps) {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-center lg:col-span-5">
+              <div className="flex flex-col justify-center gap-5 lg:col-span-5">
+                {content.about.photoPath && (
+                  <figure className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/70">
+                    <div className="aspect-[16/11] w-full overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={content.about.photoPath}
+                        alt={content.about.photoAlt || content.about.eyebrow}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                    {content.about.photoCaption && (
+                      <figcaption className="px-4 py-2.5 text-xs font-medium text-zinc-400">
+                        {content.about.photoCaption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+
                 <dl className="divide-y divide-zinc-800/90 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-6 py-3 dark:bg-zinc-950/60">
                   {content.about.highlights.map((item) => (
                     <div key={item.label} className="py-4">
@@ -305,6 +365,42 @@ export function Credentials({ content }: CredentialsProps) {
           </motion.div>
         </div>
       </div>
+
+      {/* Certificate Lightbox Modal */}
+      <AnimatePresence>
+        {zoomedCert && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setZoomedCert(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomedCert.alt}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-xs sm:p-6"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomedCert(null)}
+              aria-label="Close certificate preview"
+              className="fixed top-5 right-5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <motion.img
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+              src={zoomedCert.src}
+              alt={zoomedCert.alt}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] max-w-[92vw] rounded-2xl bg-white object-contain p-2 shadow-2xl"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ScrollAct>
   );
 }
