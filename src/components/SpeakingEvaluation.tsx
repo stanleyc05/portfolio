@@ -10,7 +10,6 @@ import {
   ChevronUp,
   Loader2,
   Mic,
-  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -33,6 +32,7 @@ import {
   type SpeakingEvaluationResult,
 } from "@/lib/speakingEval";
 import { PillButton } from "./PillButton";
+import { PromptEffortSlider } from "./PromptEffortSlider";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
 import { SpotlightCard } from "./SpotlightCard";
@@ -64,6 +64,7 @@ export function SpeakingEvaluation({
     const found = content.prompts.findIndex((p) => p.track === selectedTrack);
     return found >= 0 ? found : 0;
   });
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const [evalState, setEvalState] = useState<EvalState>("idle");
   const [localResult, setLocalResult] = useState<SpeakingEvaluationResult | null>(null);
   const [evalError, setEvalError] = useState<string | null>(null);
@@ -106,9 +107,11 @@ export function SpeakingEvaluation({
     return content.recorder.errors.recordingFailed;
   }, [recorder.status, recorder.errorCode, content.recorder.errors]);
 
-  const handleSwitchPrompt = () => {
+  const handleSelectPrompt = (nextIndex: number) => {
     if (recorder.status === "recording" || recorder.status === "requesting") return;
-    setPromptIndex((prev) => (prev + 1) % content.prompts.length);
+    if (nextIndex === promptIndex) return;
+    setSlideDirection(nextIndex > promptIndex ? 1 : -1);
+    setPromptIndex(nextIndex);
   };
 
   const handleOptInStart = () => {
@@ -164,9 +167,14 @@ export function SpeakingEvaluation({
       });
       setLocalResult(evaluation);
       setEvalState("done");
-    } catch {
+    } catch (error) {
       setEvalState("error");
-      setEvalError(content.recorder.errors.evaluationFailed);
+      const detail = error instanceof Error ? error.message.trim() : "";
+      setEvalError(
+        detail
+          ? `${content.recorder.errors.evaluationFailed} (${detail})`
+          : content.recorder.errors.evaluationFailed
+      );
     }
   };
 
@@ -309,28 +317,46 @@ export function SpeakingEvaluation({
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleSwitchPrompt}
+                      <PromptEffortSlider
+                        prompts={content.prompts}
+                        activeIndex={promptIndex}
+                        onChange={handleSelectPrompt}
                         disabled={
                           recorder.status === "recording" || recorder.status === "requesting"
                         }
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 ring-1 ring-zinc-200/80 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-700"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{content.recorder.switchPromptLabel}</span>
-                      </button>
+                        ariaLabel={content.recorder.switchPromptLabel}
+                      />
                     </div>
 
-                    <p
-                      lang="en"
-                      className="mt-4 font-display text-xl font-medium leading-snug tracking-[-0.015em] text-zinc-900 dark:text-zinc-50 sm:text-2xl"
-                    >
-                      “{currentPrompt.question}”
-                    </p>
-                    <p className="mt-2.5 text-sm text-zinc-500 dark:text-zinc-400">
-                      {currentPrompt.hint}
-                    </p>
+                    <div className="mt-4 overflow-hidden">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                          key={currentPrompt.id}
+                          initial={
+                            reducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, x: slideDirection * 18 }
+                          }
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={
+                            reducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, x: slideDirection * -18 }
+                          }
+                          transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                        >
+                          <p
+                            lang="en"
+                            className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-zinc-900 dark:text-zinc-50 sm:text-2xl"
+                          >
+                            “{currentPrompt.question}”
+                          </p>
+                          <p className="mt-2.5 text-sm text-zinc-500 dark:text-zinc-400">
+                            {currentPrompt.hint}
+                          </p>
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
                   </div>
                 )}
 
