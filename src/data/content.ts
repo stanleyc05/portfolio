@@ -34,6 +34,14 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface SpeakingPrompt {
+  id: string;
+  track: CourseTrackId;
+  badge: string;
+  question: string;
+  hint: string;
+}
+
 export interface SiteContent {
   nav: {
     brand: string;
@@ -43,6 +51,7 @@ export interface SiteContent {
       courses: string;
       process: string;
       faq: string;
+      speakingEval: string;
       contact: string;
     };
     cta: string;
@@ -103,6 +112,72 @@ export interface SiteContent {
     trialCalloutBody: string;
     items: FaqItem[];
   };
+  speakingEval: {
+    index: string;
+    label: string;
+    actionLabel: string;
+    heading: string;
+    subheading: string;
+    optionalBadge: string;
+    optIn: {
+      title: string;
+      description: string;
+      privacyNote: string;
+      startCta: string;
+      skipCta: string;
+      highlights: string[];
+    };
+    prompts: SpeakingPrompt[];
+    recorder: {
+      promptLabel: string;
+      switchPromptLabel: string;
+      remainingLabel: string;
+      elapsedLabel: string;
+      maxLimitNote: string;
+      readyHint: string;
+      requestingMic: string;
+      recordingLabel: string;
+      autoStoppedNote: string;
+      startRecordCta: string;
+      stopRecordCta: string;
+      rerecordCta: string;
+      cancelCta: string;
+      minDurationWarning: string;
+      evaluateCta: string;
+      evaluatingLabel: string;
+      playbackLabel: string;
+      errors: {
+        unsupported: string;
+        permissionDenied: string;
+        recordingFailed: string;
+        evaluationFailed: string;
+      };
+    };
+    result: {
+      badge: string;
+      demoBadge: string;
+      demoNote: string;
+      cefrLabel: string;
+      durationLabel: string;
+      summaryLabel: string;
+      strengthsLabel: string;
+      focusAreasLabel: string;
+      scoresLabel: string;
+      scoreLabels: {
+        fluency: string;
+        vocabulary: string;
+        grammar: string;
+        pronunciation: string;
+      };
+      transcriptToggleShow: string;
+      transcriptToggleHide: string;
+      attachCta: string;
+      attachedCta: string;
+      goToBookingCta: string;
+      discardCta: string;
+      rerecordCta: string;
+    };
+  };
   contact: {
     index: string;
     label: string;
@@ -139,6 +214,10 @@ export interface SiteContent {
       errorBody: string;
       resetLabel: string;
       requiredError: string;
+      speakingAttachedLabel: string;
+      speakingRemoveLabel: string;
+      speakingOptionalHint: string;
+      speakingOptionalLink: string;
     };
   };
   footer: {
@@ -163,6 +242,7 @@ export const SITE_CONFIG = {
   lineQrPath: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/line-qr.jpg`,
   email: "stanleyc0519@gmail.com",
   formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
+  speakingEvalEndpoint: process.env.NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT || "",
 };
 
 export const CONTENT: Record<Locale, SiteContent> = {
@@ -175,6 +255,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
         courses: "課程方案",
         process: "上課流程",
         faq: "常見問題",
+        speakingEval: "口說檢測",
         contact: "預約試聽",
       },
       cta: "預約免費試聽",
@@ -381,8 +462,110 @@ export const CONTENT: Record<Locale, SiteContent> = {
         },
       ],
     },
-    contact: {
+    speakingEval: {
       index: "05",
+      label: "AI 口說檢測（選填）",
+      actionLabel: "略過並預約",
+      heading: "先花 1 分鐘，快速了解你的英文口說狀態。",
+      subheading:
+        "這是一項完全選填的免費試前檢測。錄音最長 1 分鐘，系統會提供初步程度參考與重點建議，並可選擇附帶給預約表單讓試聽更精準。",
+      optionalBadge: "選填 · 限時 1 分鐘",
+      optIn: {
+        title: "想在預約前體驗 1 分鐘 AI 口說評估嗎？",
+        description:
+          "挑選一個貼近你課程方向的英文題目，輕鬆說最多 60 秒。完成後會獲得初步 CEFR 程度估計、亮點與建議加強方向，也能直接附加到下方預約表單中。",
+        privacyNote: "只有在你按下「開始錄音」後才會啟用麥克風；音檔僅用於即時分析，不會公開展示。",
+        startCta: "開始 1 分鐘口說檢測",
+        skipCta: "略過，直接預約試聽",
+        highlights: ["最長 60 秒自動停止", "即時 AI 程度與建議回饋", "可選擇附加至預約表單"],
+      },
+      prompts: [
+        {
+          id: "business-intro",
+          track: "business",
+          badge: "商務與職場",
+          question:
+            "Tell me about a recent project or challenge at work, and explain how you handled it or what you learned.",
+          hint: "建議包含背景、你採取的行動，以及最後的結果或心得。",
+        },
+        {
+          id: "exam-opinion",
+          track: "exam",
+          badge: "檢定與升學",
+          question:
+            "Do you prefer learning online or in a traditional classroom? Give at least two reasons to support your opinion.",
+          hint: "試著先說出立場，再用 Firstly / Secondly 延伸理由與例子。",
+        },
+        {
+          id: "conversation-habit",
+          track: "conversation",
+          badge: "成人會話",
+          question:
+            "Describe a place you recently visited or would love to travel to, and why it interests you.",
+          hint: "像聊天一樣自然分享細節即可，不必追求完美的長難句。",
+        },
+        {
+          id: "kids-favorite",
+          track: "kids",
+          badge: "兒童與青少年",
+          question:
+            "What is your favorite hobby, sport, or subject at school? Why do you enjoy it?",
+          hint: "可以說說你多常做這件事、和誰一起，以及最有趣的地方。",
+        },
+      ],
+      recorder: {
+        promptLabel: "口說題目",
+        switchPromptLabel: "更換題目",
+        remainingLabel: "剩餘時間",
+        elapsedLabel: "已錄製",
+        maxLimitNote: "限時 01:00，時間到將自動停止",
+        readyHint: "準備好後點擊「開始錄音」，請用英文自然回答即可。",
+        requestingMic: "正在請求麥克風權限...",
+        recordingLabel: "錄音中，請開始回答",
+        autoStoppedNote: "已達 1 分鐘上限，錄音已自動停止。",
+        startRecordCta: "開始錄音",
+        stopRecordCta: "停止錄音",
+        rerecordCta: "重新錄製",
+        cancelCta: "暫不檢測",
+        minDurationWarning: "錄音時間過短（至少需 3 秒），請重新錄製後再進行評估。",
+        evaluateCta: "開始 AI 評估",
+        evaluatingLabel: "AI 正在分析你的口說內容...",
+        playbackLabel: "錄音預覽播放",
+        errors: {
+          unsupported: "目前瀏覽器不支援錄音功能，建議使用新版 Chrome、Safari 或 Edge，或直接略過前往預約。",
+          permissionDenied: "無法取得麥克風權限。請在瀏覽器網址列允許麥克風存取後再試，或直接略過前往預約。",
+          recordingFailed: "錄音過程發生問題，請確認麥克風裝置正常後重試，或直接略過前往預約。",
+          evaluationFailed: "AI 評估暫時失敗，請稍後再試一次，或先略過直接填寫預約表單。",
+        },
+      },
+      result: {
+        badge: "初步評估結果",
+        demoBadge: "Demo 預覽模式",
+        demoNote:
+          "目前尚未設定 AI 後端端點（NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT），以上為範例結果供流程預覽。設定 Gemini Worker 後即可取得真實音檔分析。",
+        cefrLabel: "預估程度",
+        durationLabel: "錄音長度",
+        summaryLabel: "整體評語",
+        strengthsLabel: "表現亮點",
+        focusAreasLabel: "建議加強方向",
+        scoresLabel: "四大面向參考",
+        scoreLabels: {
+          fluency: "流暢度",
+          vocabulary: "字彙運用",
+          grammar: "文法結構",
+          pronunciation: "發音清晰度",
+        },
+        transcriptToggleShow: "檢視逐字稿",
+        transcriptToggleHide: "收合逐字稿",
+        attachCta: "附加到預約表單並繼續",
+        attachedCta: "已附加至預約表單",
+        goToBookingCta: "前往預約表單",
+        discardCta: "不附加並關閉",
+        rerecordCta: "重新錄製",
+      },
+    },
+    contact: {
+      index: "06",
       label: "預約免費試聽",
       heading: "準備好開始了嗎？歡迎直接聯繫。",
       subheading: "透過 LINE 訊息最快回覆，或填寫右側表單，我通常會在 24 小時內與你聯繫。",
@@ -423,6 +606,10 @@ export const CONTENT: Record<Locale, SiteContent> = {
         errorBody: "傳送時發生問題，請稍後再試，或直接透過 LINE / Email 聯繫我。",
         resetLabel: "填寫另一則訊息",
         requiredError: "請填寫此欄位",
+        speakingAttachedLabel: "已附加 1 分鐘口說檢測結果",
+        speakingRemoveLabel: "移除",
+        speakingOptionalHint: "想先做 1 分鐘 AI 口說評估再預約嗎？（選填）",
+        speakingOptionalLink: "前往檢測",
       },
     },
     footer: {
@@ -444,6 +631,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
         courses: "Courses",
         process: "Process",
         faq: "FAQ",
+        speakingEval: "Speaking Check",
         contact: "Contact",
       },
       cta: "Free Trial",
@@ -673,8 +861,120 @@ export const CONTENT: Record<Locale, SiteContent> = {
         },
       ],
     },
-    contact: {
+    speakingEval: {
       index: "05",
+      label: "AI Speaking Check (Optional)",
+      actionLabel: "Skip to booking",
+      heading: "Take a 1-minute speaking check before your trial.",
+      subheading:
+        "Completely optional. Record up to 60 seconds of English to get quick AI feedback and optionally attach the summary to your booking inquiry.",
+      optionalBadge: "Optional · 1 min max",
+      optIn: {
+        title: "Want a quick 1-min AI speaking evaluation?",
+        description:
+          "Pick a prompt matched to your course track and speak for up to 60 seconds. You'll receive an estimated CEFR level, strengths, and focus areas—ready to attach to your trial request.",
+        privacyNote:
+          "Your microphone only turns on after you click Record. Audio is analyzed for feedback and is never posted publicly.",
+        startCta: "Start Speaking Check",
+        skipCta: "Skip to Booking",
+        highlights: [
+          "Auto-stops at 60 seconds",
+          "Instant AI level & feedback",
+          "Optional attachment to your form",
+        ],
+      },
+      prompts: [
+        {
+          id: "business-intro",
+          track: "business",
+          badge: "Business & Career",
+          question:
+            "Tell me about a recent project or challenge at work, and explain how you handled it or what you learned.",
+          hint: "Try covering the context, what action you took, and the outcome or takeaway.",
+        },
+        {
+          id: "exam-opinion",
+          track: "exam",
+          badge: "Exam Prep",
+          question:
+            "Do you prefer learning online or in a traditional classroom? Give at least two reasons to support your opinion.",
+          hint: "State your position first, then support it with clear transitions and a quick example.",
+        },
+        {
+          id: "conversation-habit",
+          track: "conversation",
+          badge: "Adults & Fluency",
+          question:
+            "Describe a place you recently visited or would love to travel to, and why it interests you.",
+          hint: "Speak naturally as if chatting with a friend—don't worry about sounding perfect.",
+        },
+        {
+          id: "kids-favorite",
+          track: "kids",
+          badge: "Kids & Teens",
+          question:
+            "What is your favorite hobby, sport, or subject at school? Why do you enjoy it?",
+          hint: "Share how often you do it, who you do it with, and your favorite part.",
+        },
+      ],
+      recorder: {
+        promptLabel: "Speaking Prompt",
+        switchPromptLabel: "Switch prompt",
+        remainingLabel: "Time remaining",
+        elapsedLabel: "Recorded",
+        maxLimitNote: "1-minute max · auto-stops at 01:00",
+        readyHint: "Click Record when you're ready and answer naturally in English.",
+        requestingMic: "Requesting microphone access...",
+        recordingLabel: "Recording — go ahead and speak",
+        autoStoppedNote: "1-minute limit reached — recording stopped automatically.",
+        startRecordCta: "Start Recording",
+        stopRecordCta: "Stop Recording",
+        rerecordCta: "Re-record",
+        cancelCta: "Cancel / Skip",
+        minDurationWarning:
+          "Recording is too short (minimum 3 seconds). Please re-record before evaluating.",
+        evaluateCta: "Evaluate My Speaking",
+        evaluatingLabel: "Analyzing your speaking sample...",
+        playbackLabel: "Playback preview",
+        errors: {
+          unsupported:
+            "Audio recording isn't supported in this browser. Try Chrome, Safari, or Edge, or skip straight to booking.",
+          permissionDenied:
+            "Microphone permission was denied. Allow mic access in your browser settings to try again, or skip straight to booking.",
+          recordingFailed:
+            "Something went wrong while recording. Check your microphone and try again, or skip straight to booking.",
+          evaluationFailed:
+            "AI evaluation failed temporarily. Please try again or skip straight to the booking form.",
+        },
+      },
+      result: {
+        badge: "Evaluation Summary",
+        demoBadge: "Demo Preview Mode",
+        demoNote:
+          "No AI endpoint is configured yet (NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT). Showing a sample result so you can preview the full flow. Connect the Gemini Worker for live audio analysis.",
+        cefrLabel: "Estimated Level",
+        durationLabel: "Duration",
+        summaryLabel: "Overall Feedback",
+        strengthsLabel: "Strengths",
+        focusAreasLabel: "Focus Areas",
+        scoresLabel: "Skill Breakdown",
+        scoreLabels: {
+          fluency: "Fluency",
+          vocabulary: "Vocabulary",
+          grammar: "Grammar",
+          pronunciation: "Pronunciation",
+        },
+        transcriptToggleShow: "Show transcript",
+        transcriptToggleHide: "Hide transcript",
+        attachCta: "Attach to Application & Continue",
+        attachedCta: "Attached to Application",
+        goToBookingCta: "Go to Booking Form",
+        discardCta: "Discard & Close",
+        rerecordCta: "Re-record",
+      },
+    },
+    contact: {
+      index: "06",
       label: "Book a Free Trial",
       heading: "Ready to start? Let's talk.",
       subheading: "LINE is the fastest way to reach me in Taiwan, or send a quick note below—I reply within 24 hours.",
@@ -715,6 +1015,10 @@ export const CONTENT: Record<Locale, SiteContent> = {
         errorBody: "Something went wrong sending your message. Please try again or reach out directly on LINE or Email.",
         resetLabel: "Send another message",
         requiredError: "Please complete this field",
+        speakingAttachedLabel: "1-min speaking check attached",
+        speakingRemoveLabel: "Remove",
+        speakingOptionalHint: "Want to include an optional 1-min AI speaking check?",
+        speakingOptionalLink: "Try speaking check",
       },
     },
     footer: {

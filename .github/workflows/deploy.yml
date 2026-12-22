@@ -35,6 +35,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /portfolio
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://stanleyc05.github.io/portfolio' }}
           NEXT_PUBLIC_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_FORM_ENDPOINT }}
+          NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT: ${{ vars.NEXT_PUBLIC_SPEAKING_EVAL_ENDPOINT }}
         run: npm run build
 
       - name: Disable Jekyll processing

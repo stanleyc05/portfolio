@@ -146,6 +146,7 @@ export function Navbar({
     { id: "courses", href: "#courses", label: content.links.courses },
     { id: "process", href: "#process", label: content.links.process },
     { id: "faq", href: "#faq", label: content.links.faq },
+    { id: "speaking-check", href: "#speaking-check", label: content.links.speakingEval },
     { id: "contact", href: "#contact", label: content.links.contact },
   ];
 

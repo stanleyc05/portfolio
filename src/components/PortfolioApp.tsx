@@ -16,13 +16,24 @@ import { Manifesto } from "./Manifesto";
 import { Navbar } from "./Navbar";
 import { Process } from "./Process";
 import { SmoothScroll } from "./SmoothScroll";
+import { SpeakingEvaluation } from "./SpeakingEvaluation";
+import type { SpeakingEvaluationResult } from "@/lib/speakingEval";
 
-const SECTION_IDS = ["top", "credentials", "courses", "process", "faq", "contact"] as const;
+const SECTION_IDS = [
+  "top",
+  "credentials",
+  "courses",
+  "process",
+  "faq",
+  "speaking-check",
+  "contact",
+] as const;
 
 export function PortfolioApp() {
   const { locale, setLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const [selectedTrack, setSelectedTrack] = useState<CourseTrackId>("business");
+  const [speakingResult, setSpeakingResult] = useState<SpeakingEvaluationResult | null>(null);
   const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
@@ -91,11 +102,20 @@ export function PortfolioApp() {
           />
           <Process content={t.process} />
           <FAQ content={t.faq} />
+          <SpeakingEvaluation
+            content={t.speakingEval}
+            locale={locale}
+            selectedTrack={selectedTrack}
+            attachedResult={speakingResult}
+            onAttachResult={setSpeakingResult}
+          />
           <Contact
             content={t.contact}
             tracks={t.courses.tracks}
             selectedTrack={selectedTrack}
             onChangeTrack={setSelectedTrack}
+            speakingEvaluation={speakingResult}
+            onClearSpeakingEvaluation={() => setSpeakingResult(null)}
           />
         </main>
 

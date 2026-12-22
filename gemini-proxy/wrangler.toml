@@ -1,0 +1,7 @@
+name = "stanley-speaking-eval"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:3001,https://stanleyc05.github.io"
+GEMINI_MODEL = "gemini-4-hydrogen"

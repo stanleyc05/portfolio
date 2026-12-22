@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:proxy": "node gemini-proxy/local-server.mjs",
     "build": "next build",
+    "export:html": "npm run build && node scripts/export-single-html.mjs",
     "start": "next start",
     "lint": "eslint ."
   },

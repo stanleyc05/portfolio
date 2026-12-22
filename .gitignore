@@ -20,7 +20,10 @@ yarn-debug.log*
 pnpm-debug.log*
 
 # env files
+.env
 .env*.local
+.dev.vars
+gemini-proxy/.dev.vars
 
 # typescript
 *.tsbuildinfo

@@ -74,6 +74,12 @@ export function Footer({ content, navLinks }: FooterProps) {
               {navLinks.faq}
             </a>
             <a
+              href="#speaking-check"
+              className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
+              {navLinks.speakingEval}
+            </a>
+            <a
               href="#contact"
               className="link-sweep transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
             >

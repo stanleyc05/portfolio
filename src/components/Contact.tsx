@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
-import { Check, CheckCircle2, Copy, Mail, MessageCircle } from "lucide-react";
+import { Check, CheckCircle2, Copy, Mail, MessageCircle, Mic, X } from "lucide-react";
 import { SITE_CONFIG, type CourseTrack, type CourseTrackId, type SiteContent } from "@/data/content";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
+import { formatClock, type SpeakingEvaluationResult } from "@/lib/speakingEval";
 import { PillButton } from "./PillButton";
 import { ScrollAct } from "./ScrollAct";
 import { SectionHeader } from "./SectionHeader";
@@ -15,6 +16,8 @@ interface ContactProps {
   tracks: CourseTrack[];
   selectedTrack: CourseTrackId;
   onChangeTrack: (trackId: CourseTrackId) => void;
+  speakingEvaluation?: SpeakingEvaluationResult | null;
+  onClearSpeakingEvaluation?: () => void;
 }
 
 type SubmitState = "idle" | "submitting" | "success" | "demo-success" | "error";
@@ -24,6 +27,8 @@ export function Contact({
   tracks,
   selectedTrack,
   onChangeTrack,
+  speakingEvaluation = null,
+  onClearSpeakingEvaluation,
 }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
@@ -63,13 +68,26 @@ export function Contact({
 
     setSubmitState("submitting");
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       name,
       contact: contactInfo,
       track: selectedTrack,
       timeSlot,
       message,
     };
+
+    if (speakingEvaluation) {
+      payload.speakingCheckLevel = speakingEvaluation.cefrLevel;
+      payload.speakingCheckDurationSec = speakingEvaluation.durationSeconds;
+      payload.speakingCheckPrompt = speakingEvaluation.promptText;
+      payload.speakingCheckSummary = speakingEvaluation.summary;
+      payload.speakingCheckStrengths = speakingEvaluation.strengths.join("; ");
+      payload.speakingCheckFocusAreas = speakingEvaluation.focusAreas.join("; ");
+      payload.speakingCheckIsDemo = Boolean(speakingEvaluation.isDemo);
+      if (speakingEvaluation.transcript) {
+        payload.speakingCheckTranscript = speakingEvaluation.transcript;
+      }
+    }
 
     if (!SITE_CONFIG.formEndpoint) {
       window.setTimeout(() => {
@@ -385,6 +403,55 @@ export function Contact({
                       className="form-field w-full resize-y rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 text-[15px] leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100 dark:placeholder:text-zinc-600 dark:focus:border-zinc-400 dark:focus:bg-zinc-900"
                     />
                   </div>
+
+                  {/* Optional Speaking Evaluation Attachment */}
+                  {speakingEvaluation ? (
+                    <div className="rounded-xl border border-[#06C755]/30 bg-[#06C755]/6 px-4 py-3 dark:border-[#06C755]/35 dark:bg-[#06C755]/10">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#059c42] dark:text-[#2ee077]">
+                            <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{content.form.speakingAttachedLabel}</span>
+                            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-zinc-900 tabular-nums dark:bg-zinc-950/80 dark:text-zinc-100">
+                              {speakingEvaluation.cefrLevel} · {formatClock(speakingEvaluation.durationSeconds)}
+                            </span>
+                            {speakingEvaluation.isDemo && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+                                Demo
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            {speakingEvaluation.summary}
+                          </p>
+                        </div>
+                        {onClearSpeakingEvaluation && (
+                          <button
+                            type="button"
+                            onClick={onClearSpeakingEvaluation}
+                            aria-label={content.form.speakingRemoveLabel}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200/80 transition-colors hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-zinc-50"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" />
+                            <span>{content.form.speakingRemoveLabel}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-2.5 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mic className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+                        <span>{content.form.speakingOptionalHint}</span>
+                      </span>
+                      <a
+                        href="#speaking-check"
+                        className="font-semibold text-zinc-900 underline underline-offset-2 transition-opacity hover:opacity-75 dark:text-zinc-100"
+                      >
+                        {content.form.speakingOptionalLink}
+                      </a>
+                    </div>
+                  )}
 
                   {submitState === "error" && (
                     <p
